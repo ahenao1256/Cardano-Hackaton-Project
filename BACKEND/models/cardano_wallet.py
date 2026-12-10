@@ -34,7 +34,7 @@ def create_agent_wallet() -> AgentWalletInfo:
     return AgentWalletInfo(
         address=str(address),
         pub_key_hash=payment_key_hash.payload.hex(),
-        network="testnet",
+        network=settings.cardano_network,
     )
 
 

@@ -19,9 +19,9 @@ def get_market_data(
             content={
                 "error": "Payment Required",
                 "payment": {
-                    "amount_usdm": 5.0,
+                    "amount_ada": 5.0,
                     "destination_address": agent_wallet_info.address,
-                    "currency": "USDM",
+                    "currency": "tADA",
                 },
             },
         )
@@ -33,7 +33,7 @@ def get_market_data(
             "payment_tx_hash": x_payment_tx_hash,
             "data": {
                 "asset": "ADA",
-                "price_usdm": 0.75,
+                "price_ada": 0.75,
                 "change_24h_percent": 2.4,
             },
         },
