@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  turbopack: {
+    resolveAlias: {
+      // @meshsdk/react 2.0.0-beta.2 trae copias anidadas de libsodium-wrappers-sumo 0.7.16,
+      // cuyo build ESM importa "./libsodium-sumo.mjs", un archivo que no viene en ese
+      // paquete: Turbopack no lo resuelve y el build falla. Se apuntan todas las
+      // importaciones a la 0.8.4 de la raíz (la que usa @meshsdk/core 2.0.1), que importa
+      // "libsodium-sumo" como paquete y sí resuelve. Misma API pública.
+      "libsodium-wrappers-sumo": "./node_modules/libsodium-wrappers-sumo",
+    },
+  },
 };
 
 // El plugin busca la configuración de peticiones en src/i18n/request.ts.

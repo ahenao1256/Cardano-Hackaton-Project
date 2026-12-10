@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { QueryProvider } from "@/app/providers/query-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
+import { WalletProvider } from "@/lib/wallet";
 import { cn } from "@/lib/utils";
 import "../globals.css";
 
@@ -34,7 +35,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <body className="min-h-full">
         <NextIntlClientProvider>
           <QueryProvider>
-            <TooltipProvider>{children}</TooltipProvider>
+            <WalletProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+            </WalletProvider>
             <Toaster theme="dark" position="bottom-right" />
           </QueryProvider>
         </NextIntlClientProvider>
