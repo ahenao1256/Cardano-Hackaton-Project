@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+pycardano
+cbor2<6
+httpx
+python-dotenv
