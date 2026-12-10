@@ -36,6 +36,11 @@ describe("query options", () => {
     expect(agentLogsQueryOptions(source).refetchInterval).toBe(POLL_INTERVAL_MS);
   });
 
+  it("reintentan una sola vez: el polling ya vuelve a pedir cada 2 s", () => {
+    expect(vaultQueryOptions(source).retry).toBe(1);
+    expect(agentLogsQueryOptions(source).retry).toBe(1);
+  });
+
   it("usan llaves distintas para la bóveda y los logs", () => {
     expect(vaultQueryOptions(source).queryKey).not.toEqual(agentLogsQueryOptions(source).queryKey);
   });

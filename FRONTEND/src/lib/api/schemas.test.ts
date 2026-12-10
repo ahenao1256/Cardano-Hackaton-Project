@@ -32,8 +32,9 @@ describe("vaultRulesStateSchema", () => {
   });
 
   it("rechaza un estado sin el tope del periodo", () => {
-    const { period_limit_ada: _omitted, ...rest } = vaultState;
-    expect(vaultRulesStateSchema.safeParse(rest).success).toBe(false);
+    const withoutLimit: Partial<typeof vaultState> = { ...vaultState };
+    delete withoutLimit.period_limit_ada;
+    expect(vaultRulesStateSchema.safeParse(withoutLimit).success).toBe(false);
   });
 
   it("rechaza montos negativos", () => {
