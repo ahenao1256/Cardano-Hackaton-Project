@@ -29,9 +29,11 @@ export type RunOutcome = (typeof RUN_OUTCOME)[keyof typeof RUN_OUTCOME];
 
 export type RunSummary = {
   outcome: RunOutcome;
-  approvedAmount: number;
-  blockedAmount: number;
-  /** El log que explica el resultado: el último bloqueado, el último error o el último aprobado. */
+  /**
+   * El log que explica el resultado: el último bloqueado, el último error o el último aprobado.
+   * Su monto es el que se muestra: no se suman los logs, porque el backend registra un mismo
+   * pago en dos pasos (la solicitud x402 y la entrega del dato) y la suma duplicaría el gasto.
+   */
   highlight: AgentLog | null;
 };
 
@@ -41,10 +43,6 @@ function lastWithStatus(logs: AgentLog[], status: AgentLog["status"]): AgentLog 
     if (entry?.status === status) return entry;
   }
   return null;
-}
-
-function sumAmounts(logs: AgentLog[], status: AgentLog["status"]): number {
-  return logs.reduce((total, entry) => (entry.status === status ? total + entry.amount : total), 0);
 }
 
 /**
@@ -64,12 +62,7 @@ export function summarizeRun(logs: AgentLog[]): RunSummary {
         ? RUN_OUTCOME.approved
         : RUN_OUTCOME.none;
 
-  return {
-    outcome,
-    approvedAmount: sumAmounts(logs, PAYMENT_STATUS.approved),
-    blockedAmount: sumAmounts(logs, PAYMENT_STATUS.blocked),
-    highlight: blocked ?? failed ?? approved,
-  };
+  return { outcome, highlight: blocked ?? failed ?? approved };
 }
 
 function timeOf(entry: AgentLog): number {

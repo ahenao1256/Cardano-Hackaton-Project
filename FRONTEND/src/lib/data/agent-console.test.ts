@@ -50,18 +50,18 @@ describe("summarizeRun", () => {
       log("2", PAYMENT_STATUS.blocked, "2026-12-10T15:00:01+00:00", 45),
     ]);
     expect(summary.outcome).toBe(RUN_OUTCOME.blocked);
-    expect(summary.blockedAmount).toBe(45);
     expect(summary.highlight?.id).toBe("2");
+    expect(summary.highlight?.amount).toBe(45);
   });
 
-  it("es APPROVED si todo se aprobó y suma lo gastado", () => {
+  it("es APPROVED si todo se aprobó y destaca el último pago, sin sumar los pasos", () => {
     const summary = summarizeRun([
       log("1", PAYMENT_STATUS.approved, "2026-12-10T15:00:00+00:00"),
       log("2", PAYMENT_STATUS.approved, "2026-12-10T15:00:01+00:00"),
     ]);
     expect(summary.outcome).toBe(RUN_OUTCOME.approved);
-    expect(summary.approvedAmount).toBe(10);
     expect(summary.highlight?.id).toBe("2");
+    expect(summary.highlight?.amount).toBe(5);
   });
 
   it("es ERROR si hay errores y ningún bloqueo", () => {
@@ -70,12 +70,7 @@ describe("summarizeRun", () => {
   });
 
   it("es NONE si el agente no intentó ningún pago", () => {
-    expect(summarizeRun([])).toEqual({
-      outcome: RUN_OUTCOME.none,
-      approvedAmount: 0,
-      blockedAmount: 0,
-      highlight: null,
-    });
+    expect(summarizeRun([])).toEqual({ outcome: RUN_OUTCOME.none, highlight: null });
   });
 });
 
