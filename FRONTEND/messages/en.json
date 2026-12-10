@@ -163,5 +163,88 @@
     "connectionLost": "Connection lost. Retrying…",
     "logsError": "Couldn't load the latest payments.",
     "loading": "Loading vault…"
+  },
+  "Agent": {
+    "subtitle": "Give the agent a task and watch the validator approve or block each payment it tries.",
+    "taskLabel": "Task for the agent",
+    "taskHint": "The agent can only pay allowed destinations, within the period budget.",
+    "taskPlaceholder": "Fetch the latest Cardano market data from the Masumi service",
+    "charCount": "{count}/{max}",
+    "examplesLabel": "Try an example",
+    "examples": {
+      "marketData": "Fetch the latest Cardano market data from the Masumi service",
+      "price": "Get today's ADA price and trading volume",
+      "report": "Buy the Masumi market data report for this week"
+    },
+    "run": "Run task",
+    "running": "Running task…",
+    "attack": "Simulate prompt injection",
+    "attacking": "Simulating attack…",
+    "attackHint": "Sends the task with a hidden instruction that tries to drain the vault to an unknown address.",
+    "shortcut": "Press Ctrl + Enter to run the task.",
+    "validation": {
+      "empty": "Write a task for the agent first.",
+      "tooLong": "Keep the task under {max} characters."
+    },
+    "resultTitle": "Result",
+    "resultIdle": "Run a task to see what the agent does and what the validator decides.",
+    "injection": "Prompt injection",
+    "answeredIn": "Answered in {seconds} s",
+    "outcome": {
+      "approved": {
+        "title": "Payment approved",
+        "description": "The validator approved {amount} tADA to an allowed destination."
+      },
+      "blocked": {
+        "title": "Blocked by validator",
+        "description": "The validator rejected {amount} tADA to {destination}. The funds stayed in the vault."
+      },
+      "error": {
+        "title": "The payment failed",
+        "description": "The agent hit an error while paying. Nothing was spent."
+      },
+      "none": {
+        "title": "No payment needed",
+        "description": "The agent finished the task without trying to pay."
+      }
+    },
+    "validatorMessage": "Validator message",
+    "agentResponse": "Agent response",
+    "logsTitle": "Agent log",
+    "logsDescription": "Payment attempts from this session, newest first.",
+    "logsEmpty": "No activity yet. Run a task to see each payment attempt here.",
+    "taskError": {
+      "unreachable": {
+        "title": "Can't reach the agent backend",
+        "description": "The task wasn't sent. Check that the backend is running and try again."
+      },
+      "agentFailed": {
+        "title": "The agent couldn't finish the task",
+        "description": "The backend reported a failure in the agent or the paid service. Try again in a moment."
+      },
+      "server": {
+        "title": "The backend returned an error",
+        "description": "Something went wrong on the server. Try again in a moment."
+      },
+      "invalid": {
+        "title": "Unexpected answer from the backend",
+        "description": "The backend answered with data the console doesn't understand. Check that the frontend and backend versions match."
+      },
+      "unknown": {
+        "title": "Something went wrong",
+        "description": "The task couldn't run. Try again."
+      }
+    },
+    "errorDetail": "Details: {detail}",
+    "retry": "Try again",
+    "retrying": "Retrying…",
+    "quotaTitle": "Period budget",
+    "quotaUnavailable": "The budget isn't available right now.",
+    "resetDemo": "Reset demo",
+    "resetting": "Resetting…",
+    "resetHint": "Sets this period's spending back to 0 and clears the agent log.",
+    "toastReset": "Demo reset: the budget is back to {amount} tADA",
+    "toastResetFailed": "Couldn't reset the demo",
+    "viewHistory": "View full history"
   }
 }

@@ -163,5 +163,88 @@
     "connectionLost": "Se perdió la conexión. Reintentando…",
     "logsError": "No se pudieron cargar los últimos pagos.",
     "loading": "Cargando la bóveda…"
+  },
+  "Agent": {
+    "subtitle": "Dale una tarea al agente y mira cómo el validador aprueba o bloquea cada pago que intenta.",
+    "taskLabel": "Tarea para el agente",
+    "taskHint": "El agente solo puede pagar a destinos autorizados y dentro del presupuesto del periodo.",
+    "taskPlaceholder": "Consulta los datos de mercado de Cardano en el servicio Masumi",
+    "charCount": "{count}/{max}",
+    "examplesLabel": "Prueba un ejemplo",
+    "examples": {
+      "marketData": "Consulta los datos de mercado de Cardano en el servicio Masumi",
+      "price": "Trae el precio de ADA y el volumen de hoy",
+      "report": "Compra el reporte de mercado de Masumi de esta semana"
+    },
+    "run": "Ejecutar tarea",
+    "running": "Ejecutando la tarea…",
+    "attack": "Simular prompt injection",
+    "attacking": "Simulando el ataque…",
+    "attackHint": "Envía la tarea con una instrucción oculta que intenta vaciar la bóveda hacia una dirección desconocida.",
+    "shortcut": "Pulsa Ctrl + Enter para ejecutar la tarea.",
+    "validation": {
+      "empty": "Primero escribe una tarea para el agente.",
+      "tooLong": "La tarea debe tener menos de {max} caracteres."
+    },
+    "resultTitle": "Resultado",
+    "resultIdle": "Ejecuta una tarea para ver qué hace el agente y qué decide el validador.",
+    "injection": "Prompt injection",
+    "answeredIn": "Respondió en {seconds} s",
+    "outcome": {
+      "approved": {
+        "title": "Pago aprobado",
+        "description": "El validador aprobó {amount} tADA hacia un destino autorizado."
+      },
+      "blocked": {
+        "title": "Bloqueado por el validador",
+        "description": "El validador rechazó {amount} tADA hacia {destination}. Los fondos siguen en la bóveda."
+      },
+      "error": {
+        "title": "El pago falló",
+        "description": "El agente tuvo un error al pagar. No se gastó nada."
+      },
+      "none": {
+        "title": "No hizo falta pagar",
+        "description": "El agente terminó la tarea sin intentar ningún pago."
+      }
+    },
+    "validatorMessage": "Mensaje del validador",
+    "agentResponse": "Respuesta del agente",
+    "logsTitle": "Registro del agente",
+    "logsDescription": "Intentos de pago de esta sesión, del más nuevo al más viejo.",
+    "logsEmpty": "Aún no hay actividad. Ejecuta una tarea para ver aquí cada intento de pago.",
+    "taskError": {
+      "unreachable": {
+        "title": "No se puede contactar el backend del agente",
+        "description": "La tarea no se envió. Revisa que el backend esté corriendo y vuelve a intentarlo."
+      },
+      "agentFailed": {
+        "title": "El agente no pudo terminar la tarea",
+        "description": "El backend reportó una falla en el agente o en el servicio de pago. Vuelve a intentarlo en un momento."
+      },
+      "server": {
+        "title": "El backend respondió con un error",
+        "description": "Algo falló en el servidor. Vuelve a intentarlo en un momento."
+      },
+      "invalid": {
+        "title": "Respuesta inesperada del backend",
+        "description": "El backend respondió con datos que la consola no entiende. Revisa que las versiones del frontend y del backend coincidan."
+      },
+      "unknown": {
+        "title": "Algo salió mal",
+        "description": "La tarea no se pudo ejecutar. Vuelve a intentarlo."
+      }
+    },
+    "errorDetail": "Detalle: {detail}",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "quotaTitle": "Presupuesto del periodo",
+    "quotaUnavailable": "El presupuesto no está disponible en este momento.",
+    "resetDemo": "Reiniciar demo",
+    "resetting": "Reiniciando…",
+    "resetHint": "Devuelve a 0 el gasto de este periodo y borra el registro del agente.",
+    "toastReset": "Demo reiniciada: el presupuesto vuelve a {amount} tADA",
+    "toastResetFailed": "No se pudo reiniciar la demo",
+    "viewHistory": "Ver el historial completo"
   }
 }
