@@ -168,6 +168,8 @@ same UTxO shape, page, and send their keys.
 
 Preprod (by hand, Demeter TRP + Koios): create, pay within budget, revoke;
 rejected on-chain: payee outside the allow-list and one payment over budget.
+The same pay/reject cases pass from Python (`off-chain/python/agent_pay.py`,
+Tx3 Python SDK) with an agent signing from a CIP-1852 mnemonic.
 
 ## 7. Open points
 
