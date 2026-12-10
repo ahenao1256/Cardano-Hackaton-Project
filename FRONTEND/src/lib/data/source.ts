@@ -21,4 +21,9 @@ export interface VaultDataSource {
   createVault(input: CreateVaultInput): Promise<Vault>;
   deposit(input: DepositInput): Promise<Vault>;
   revoke(): Promise<Vault>;
+  /**
+   * Reinicia el gasto del periodo y borra los logs. Solo existe en orígenes de demostración
+   * (el mock del backend); un origen on-chain no lo implementa.
+   */
+  resetDemo?(): Promise<Vault>;
 }

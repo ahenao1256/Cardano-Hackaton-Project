@@ -142,6 +142,29 @@ describe("createBackendMockSource.runAgentTask", () => {
   });
 });
 
+describe("createBackendMockSource.resetDemo", () => {
+  it("hace POST a /api/agent/reset-demo y devuelve la bóveda reiniciada", async () => {
+    const { fetchImpl, calls } = fakeFetch({
+      period_limit_ada: 50,
+      spent_in_period_ada: 0,
+      whitelisted_destinations: [ADDRESS],
+      is_revoked: false,
+    });
+    const source = createBackendMockSource({ baseUrl: "http://backend.test", fetchImpl });
+
+    const vault = await source.resetDemo?.();
+
+    expect(calls[0]?.url).toBe("http://backend.test/api/agent/reset-demo");
+    expect(calls[0]?.init?.method).toBe("POST");
+    expect(vault).toEqual({
+      periodLimit: 50,
+      spentInPeriod: 0,
+      allowedDestinations: [ADDRESS],
+      isRevoked: false,
+    });
+  });
+});
+
 describe("createBackendMockSource.getAgentWallet", () => {
   it("mapea la billetera del agente", async () => {
     const { fetchImpl, calls } = fakeFetch({ address: ADDRESS, pub_key_hash: "ab", network: "preprod" });

@@ -119,6 +119,11 @@ export function createBackendMockSource({
       });
       return { agentResponse: result.agent_response, logs: result.logs.map(toAgentLog) };
     },
+    async resetDemo() {
+      return toVault(
+        await request("/api/agent/reset-demo", vaultRulesStateSchema, { method: "POST" }),
+      );
+    },
     createVault: () => notImplemented("createVault"),
     deposit: () => notImplemented("deposit"),
     revoke: () => notImplemented("revoke"),
