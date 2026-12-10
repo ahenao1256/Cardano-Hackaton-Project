@@ -4,10 +4,11 @@
 build:
     npm run build
 
-# Por ahora valida lint y tipos; las pruebas automatizadas llegan en el lote 3.
+# Valida lint y tipos y corre las pruebas unitarias (Vitest).
 test:
     npm run lint
     npm run typecheck
+    npm test
 
 # Borra los artefactos de compilación.
 clean:
