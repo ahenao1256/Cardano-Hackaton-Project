@@ -5,7 +5,8 @@
   },
   "Brand": {
     "name": "AgentVault",
-    "home": "Inicio de AgentVault"
+    "home": "Inicio de AgentVault",
+    "team": "por el equipo <name>Skynet</name>"
   },
   "Landing": {
     "eyebrow": "Límites de gasto on-chain en Cardano",

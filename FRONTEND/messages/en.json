@@ -5,7 +5,8 @@
   },
   "Brand": {
     "name": "AgentVault",
-    "home": "AgentVault home"
+    "home": "AgentVault home",
+    "team": "by Team <name>Skynet</name>"
   },
   "Landing": {
     "eyebrow": "On-chain spending limits on Cardano",

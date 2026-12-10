@@ -1,5 +1,5 @@
-import { Vault } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -22,12 +22,7 @@ export function Logo({ href = "/", className, compactOnMobile = false }: LogoPro
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="inline-flex size-8 items-center justify-center rounded-lg bg-iridescent text-iridescent-foreground"
-      >
-        <Vault className="size-4" strokeWidth={2.25} />
-      </span>
+      <LogoMark className="size-9" />
       <span className={cn(compactOnMobile && "hidden sm:inline")}>{t("name")}</span>
     </Link>
   );

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
+import { TeamCredit } from "@/components/brand/team-credit";
 import { AppNav } from "@/components/layout/app-nav";
 import { AppTopbar } from "@/components/layout/app-topbar";
 
@@ -20,6 +21,7 @@ export default function AppLayout({ children }: LayoutProps<"/[locale]/app">) {
           <Logo href="/app" />
         </div>
         <AppNav className="flex-1 overflow-y-auto" />
+        <TeamCredit className="border-t border-border px-4 py-4" />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

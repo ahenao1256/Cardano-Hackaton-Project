@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
+import { TeamCredit } from "@/components/brand/team-credit";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -34,6 +35,10 @@ export default function LandingPage() {
           </Button>
         </section>
       </main>
+
+      <footer className="flex h-16 items-center border-t border-border px-4 md:px-8">
+        <TeamCredit />
+      </footer>
     </div>
   );
 }

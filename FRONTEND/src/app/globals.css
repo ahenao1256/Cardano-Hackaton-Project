@@ -31,7 +31,16 @@
   --primary-foreground: #ffffff;
   --primary-soft: #a78bfa;
   --ring: #8b5cf6;
-  --iridescent: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 55%, #34d399 100%);
+  /* Paradas del tornasol, también usadas por el isotipo en SVG. */
+  --iridescent-1: #8b5cf6;
+  --iridescent-2: #22d3ee;
+  --iridescent-3: #34d399;
+  --iridescent: linear-gradient(
+    135deg,
+    var(--iridescent-1) 0%,
+    var(--iridescent-2) 55%,
+    var(--iridescent-3) 100%
+  );
   --iridescent-foreground: #0b0b14;
 
   /* Superficies secundarias que usan los componentes de shadcn */
