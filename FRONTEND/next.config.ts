@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  // Proxy al backend FastAPI: el navegador llama a /api/backend/* en su mismo origen, así
+  // que no depende de la lista de CORS del backend (que solo admite localhost:3000).
+  async rewrites() {
+    const backendUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000").replace(/\/+$/, "");
+    return [{ source: "/api/backend/:path*", destination: `${backendUrl}/:path*` }];
+  },
   turbopack: {
     resolveAlias: {
       // @meshsdk/react 2.0.0-beta.2 trae copias anidadas de libsodium-wrappers-sumo 0.7.16,
