@@ -28,6 +28,11 @@ test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · Tx3{{NORMAL}}'
     @just -f off-chain/Justfile test
 
+# --- Frontend (Next.js) ---
+# Servidor de desarrollo del frontend; delega en el Justfile propio del componente.
+frontend:
+    @just -f FRONTEND/Justfile dev
+
 # --- Aggregate tasks ---
 build: build-on-chain build-off-chain
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
