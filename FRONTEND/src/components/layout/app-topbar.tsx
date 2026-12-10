@@ -1,13 +1,9 @@
-import { Radio, Wallet } from "lucide-react";
+import { Radio } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { WalletButton } from "@/components/wallet/wallet-button";
+import { WalletNetworkBanner } from "@/components/wallet/wallet-network-banner";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 
@@ -32,23 +28,10 @@ export function AppTopbar() {
 
           <LocaleSwitcher />
 
-          {/* Marcador: la conexión real de la billetera llega en el lote 2. */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                tabIndex={0}
-                className="inline-flex rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-              >
-                <Button variant="outline" disabled aria-label={t("connectWallet")}>
-                  <Wallet aria-hidden="true" />
-                  <span className="hidden sm:inline">{t("connectWallet")}</span>
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{t("walletSoon")}</TooltipContent>
-          </Tooltip>
+          <WalletButton />
         </div>
       </div>
+      <WalletNetworkBanner />
     </header>
   );
 }
