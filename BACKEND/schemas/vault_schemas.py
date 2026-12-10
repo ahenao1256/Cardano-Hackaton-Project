@@ -10,20 +10,21 @@ class AgentWalletInfo(BaseModel):
 
 
 class VaultRulesState(BaseModel):
-    period_limit_usdm: float
-    spent_in_period_usdm: float
+    period_limit_ada: float
+    spent_in_period_ada: float
     whitelisted_destinations: list[str]
     is_revoked: bool
 
 
 class PaymentRequest(BaseModel):
     destination_address: str
-    amount_usdm: float = Field(gt=0)
+    amount_ada: float = Field(gt=0)
     reason: str
 
 
 class AgentTaskRequest(BaseModel):
     prompt: str
+    use_real_llm: bool = True
     simulate_attack: bool = False
 
 
@@ -31,8 +32,13 @@ class AgentExecutionLog(BaseModel):
     id: str
     step: str
     status: Literal["SUCCESS", "BLOCKED_BY_VALIDATOR", "ERROR"]
-    amount_usdm: float
+    amount_ada: float
     destination: str
     tx_hash: Optional[str]
     validator_message: str
     timestamp: str
+
+
+class AgentTaskResponse(BaseModel):
+    agent_response: str
+    logs: list[AgentExecutionLog]

@@ -6,3 +6,4 @@ pycardano
 cbor2<6
 httpx
 python-dotenv
+google-genai

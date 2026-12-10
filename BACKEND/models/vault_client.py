@@ -17,6 +17,11 @@ class AgentVaultClient:
         with self._lock:
             return self._state.model_copy(deep=True)
 
+    def reset_period_spending(self) -> VaultRulesState:
+        with self._lock:
+            self._state.spent_in_period_ada = 0.0
+            return self._state.model_copy(deep=True)
+
     def execute_vault_payment(self, request: PaymentRequest) -> str:
         """Validate and simulate a payment; no transaction is submitted on-chain."""
         with self._lock:
@@ -28,12 +33,12 @@ class AgentVaultClient:
                     "ScriptFailure: Destination not in whitelist"
                 )
 
-            total_spent = self._state.spent_in_period_usdm + request.amount_usdm
-            if total_spent > self._state.period_limit_usdm:
+            total_spent = self._state.spent_in_period_ada + request.amount_ada
+            if total_spent > self._state.period_limit_ada:
                 raise ValidatorRejectionError(
                     "ScriptFailure: Period spending limit exceeded"
                 )
 
-            self._state.spent_in_period_usdm = total_spent
+            self._state.spent_in_period_ada = total_spent
 
         return uuid4().hex + uuid4().hex
