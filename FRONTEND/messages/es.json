@@ -1,0 +1,78 @@
+{
+  "Metadata": {
+    "title": "AgentVault",
+    "description": "Dale a tu agente de IA un presupuesto, no tu billetera. Límites de gasto on-chain para agentes de IA en Cardano."
+  },
+  "Brand": {
+    "name": "AgentVault",
+    "home": "Inicio de AgentVault"
+  },
+  "Landing": {
+    "eyebrow": "Límites de gasto on-chain en Cardano",
+    "title": "Dale a tu agente de IA un presupuesto, no tu billetera.",
+    "subtitle": "Una bóveda en Cardano que limita lo que tu agente puede gastar. Las reglas las impone el validador, no el código del agente.",
+    "launch": "Abrir la app"
+  },
+  "Nav": {
+    "label": "Navegación principal",
+    "dashboard": "Panel",
+    "agentConsole": "Consola del agente",
+    "history": "Historial",
+    "newVault": "Nueva bóveda",
+    "agents": "Agentes",
+    "reports": "Reportes",
+    "marketplace": "Marketplace",
+    "soon": "Pronto",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "skipToContent": "Saltar al contenido"
+  },
+  "Topbar": {
+    "networkLabel": "Red",
+    "network": "Preprod",
+    "connectWallet": "Conectar billetera",
+    "walletSoon": "La conexión de la billetera llega pronto"
+  },
+  "LocaleSwitcher": {
+    "label": "Idioma",
+    "en": "EN",
+    "es": "ES",
+    "enFull": "Inglés",
+    "esFull": "Español"
+  },
+  "Pages": {
+    "placeholder": "Esta pantalla está en construcción.",
+    "dashboard": {
+      "title": "Panel",
+      "description": "Aquí verás el saldo de la bóveda, el cupo del periodo y los últimos pagos."
+    },
+    "agent": {
+      "title": "Consola del agente",
+      "description": "Ejecuta tareas y mira cómo el validador aprueba o bloquea cada pago."
+    },
+    "history": {
+      "title": "Historial",
+      "description": "Cada intento de pago, con su hash de transacción y el mensaje del validador."
+    },
+    "newVault": {
+      "title": "Nueva bóveda",
+      "description": "Define la address del agente, el cupo del periodo y los destinos permitidos."
+    },
+    "agents": {
+      "title": "Agentes",
+      "description": "Administra varios agentes y bóvedas desde un solo lugar."
+    },
+    "reports": {
+      "title": "Reportes",
+      "description": "Exporta reportes de auditoría del gasto de tu agente."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Descubre servicios que tu agente puede pagar."
+    }
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "back": "Volver al inicio"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "Metadata": {
+    "title": "AgentVault",
+    "description": "Give your AI agent a budget, not your wallet. On-chain spending limits for AI agents on Cardano."
+  },
+  "Brand": {
+    "name": "AgentVault",
+    "home": "AgentVault home"
+  },
+  "Landing": {
+    "eyebrow": "On-chain spending limits on Cardano",
+    "title": "Give your AI agent a budget, not your wallet.",
+    "subtitle": "A Cardano vault that caps what your agent can spend. The validator enforces the rules, not the agent's code.",
+    "launch": "Launch app"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "agentConsole": "Agent console",
+    "history": "History",
+    "newVault": "New vault",
+    "agents": "Agents",
+    "reports": "Reports",
+    "marketplace": "Marketplace",
+    "soon": "Soon",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
+  },
+  "Topbar": {
+    "networkLabel": "Network",
+    "network": "Preprod",
+    "connectWallet": "Connect wallet",
+    "walletSoon": "Wallet connection is coming soon"
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "EN",
+    "es": "ES",
+    "enFull": "English",
+    "esFull": "Spanish"
+  },
+  "Pages": {
+    "placeholder": "This screen is being built.",
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Your vault balance, period budget and latest payments will appear here."
+    },
+    "agent": {
+      "title": "Agent console",
+      "description": "Run tasks and watch the validator approve or block each payment."
+    },
+    "history": {
+      "title": "History",
+      "description": "Every payment attempt, with its transaction hash and validator message."
+    },
+    "newVault": {
+      "title": "New vault",
+      "description": "Set the agent address, the period budget and the allowed destinations."
+    },
+    "agents": {
+      "title": "Agents",
+      "description": "Manage several agents and vaults from one place."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Export audit reports of your agent's spending."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Discover services your agent can pay for."
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}
