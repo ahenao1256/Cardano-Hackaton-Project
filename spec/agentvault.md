@@ -105,6 +105,12 @@ into the datum. Charging `max_fee` instead keeps the charge computable up
 front and is never lower than what really left the vault (the fee is capped
 by rule 7), so the vault never loses more than `max_spend` per period.
 
+Choosing `max_fee`: it must cover the real fee of an `agent_pay`, or every
+payment is rejected. On preprod, Demeter's hosted TRP prices script
+transactions at size + a flat 1.5 ADA, so a payment costs about 1.83 ADA
+there; the CLI therefore defaults to `max_fee = 2 ADA`. A lower cap is fine
+with a TRP that measures the script's execution units (the local devnet).
+
 ## 4. Transactions (`off-chain/agent_vault.tx3`)
 
 | Tx             | Signer | Inputs                     | Outputs                                  | Mint       |
@@ -157,6 +163,11 @@ Devnet (`just test`): create, pay within budget, accumulate, deposit, rotate
 the agent key, revoke; and rejected on-chain: payee outside the allow-list,
 one payment over budget, second payment over budget, lying about `spent`,
 wrong signer, agent trying to revoke. The CLI is exercised end to end too.
+Unit (`chain.test.ts`): the Koios and Blockfrost query providers map to the
+same UTxO shape, page, and send their keys.
+
+Preprod (by hand, Demeter TRP + Koios): create, pay within budget, revoke;
+rejected on-chain: payee outside the allow-list and one payment over budget.
 
 ## 7. Open points
 

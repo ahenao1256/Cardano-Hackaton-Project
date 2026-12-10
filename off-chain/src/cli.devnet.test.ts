@@ -55,8 +55,8 @@ test("create, state, pay and revoke through the CLI", async () => {
 
     await cli("pay", token!, service.address, String(5 * ADA));
     const after = JSON.parse(await cli("state", token!));
-    // Charged: payout + the 1 ADA fee cap.
-    expect(after.spent).toBe(6 * ADA);
+    // Charged: payout + the default 2 ADA fee cap.
+    expect(after.spent).toBe(7 * ADA);
     expect(after.periodEnd).toBeGreaterThan(0);
 
     await cli("revoke", token!);
