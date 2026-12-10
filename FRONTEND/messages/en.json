@@ -223,8 +223,8 @@
         "description": "The backend reported a failure in the agent or the paid service. Try again in a moment."
       },
       "server": {
-        "title": "The backend returned an error",
-        "description": "Something went wrong on the server. Try again in a moment."
+        "title": "The backend didn't answer the task",
+        "description": "The backend, or the connection to it, returned an error. Check that the backend is running and try again."
       },
       "invalid": {
         "title": "Unexpected answer from the backend",

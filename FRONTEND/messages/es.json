@@ -223,8 +223,8 @@
         "description": "El backend reportó una falla en el agente o en el servicio de pago. Vuelve a intentarlo en un momento."
       },
       "server": {
-        "title": "El backend respondió con un error",
-        "description": "Algo falló en el servidor. Vuelve a intentarlo en un momento."
+        "title": "El backend no respondió la tarea",
+        "description": "El backend, o la conexión con él, devolvió un error. Revisa que el backend esté corriendo y vuelve a intentarlo."
       },
       "invalid": {
         "title": "Respuesta inesperada del backend",
