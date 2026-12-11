@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 import { createDataSource } from "./index";
 
 describe("createDataSource", () => {
-  it("devuelve el adaptador del backend con 'mock'", () => {
+  it("devuelve el adaptador del backend con 'backend'", () => {
+    const source = createDataSource({ kind: "backend", backendUrl: "http://backend.test" });
+    expect(typeof source.getVault).toBe("function");
+  });
+
+  it("acepta 'mock' como alias de 'backend' (.env viejos)", () => {
     const source = createDataSource({ kind: "mock", backendUrl: "http://backend.test" });
     expect(typeof source.getVault).toBe("function");
   });
 
-  it("usa 'mock' cuando la variable está vacía", () => {
+  it("usa 'backend' cuando la variable está vacía", () => {
+    expect(() => createDataSource({ kind: "", backendUrl: "http://backend.test" })).not.toThrow();
     expect(() => createDataSource({ kind: undefined, backendUrl: "http://backend.test" })).not.toThrow();
   });
 

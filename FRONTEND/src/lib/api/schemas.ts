@@ -5,11 +5,20 @@ import { z } from "zod";
 
 const amount = z.number().nonnegative();
 
+/** Modo de ejecución que el backend puede declarar en `execution_mode` (campo aún pedido). */
+export const BACKEND_EXECUTION_MODE = {
+  onchain: "onchain",
+  simulation: "simulation",
+} as const;
+
 export const vaultRulesStateSchema = z.object({
   period_limit_ada: amount,
   spent_in_period_ada: amount,
   whitelisted_destinations: z.array(z.string()),
   is_revoked: z.boolean(),
+  execution_mode: z
+    .enum([BACKEND_EXECUTION_MODE.onchain, BACKEND_EXECUTION_MODE.simulation])
+    .optional(),
 });
 
 export const BACKEND_LOG_STATUS = {
@@ -51,5 +60,6 @@ export const errorBodySchema = z.object({ detail: z.string() });
 
 export type VaultRulesState = z.infer<typeof vaultRulesStateSchema>;
 export type AgentExecutionLog = z.infer<typeof agentExecutionLogSchema>;
+export type BackendExecutionMode = (typeof BACKEND_EXECUTION_MODE)[keyof typeof BACKEND_EXECUTION_MODE];
 export type AgentTaskResponse = z.infer<typeof agentTaskResponseSchema>;
 export type AgentWalletInfo = z.infer<typeof agentWalletInfoSchema>;
