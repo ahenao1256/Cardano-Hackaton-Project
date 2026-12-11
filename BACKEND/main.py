@@ -40,3 +40,13 @@ app.include_router(trp_router, prefix="/api")
 @app.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "service": "AgentVault API",
+        "network": "Cardano Preprod",
+        "docs": "/docs",
+        "health": "/health",
+    }
