@@ -1,0 +1,395 @@
+// AgentVault — Tx3 off-chain protocol.
+//
+// A vault is one UTxO at the `agent_vault` script address holding lovelace and
+// a one-shot NFT minted under the same script's policy. Its inline datum holds
+// the owner's rules (see on-chain/lib/agent_vault/rules.ak and
+// spec/agentvault.md).
+//
+//   create_vault  the owner consumes a seed UTxO, mints the vault NFT and locks
+//                 the first deposit with the rules
+//   deposit       the owner adds lovelace; the rules do not change
+//   agent_pay     the agent pays an allowed address; the vault pays the network
+//                 fee, and payout + the fee cap are charged to the budget
+//   update_rules  the owner rotates the agent key / changes the limits
+//   revoke        the owner burns the NFT and takes every lovelace back
+//
+// The script is not parameterized: every vault shares one address, and a
+// vault is told apart by its NFT (asset name = first 31 bytes of the seed's
+// tx id + the seed's output index, one byte).
+//
+// Datum / redeemer CBOR layout (must match the Aiken blueprint):
+//   VaultDatum  = Constr 0 [owner, agent, allowed: List<Address>, period_ms,
+//                           max_spend, max_fee, period_end, spent]
+//   Address     = Constr 0 [Credential, Option<Referenced<Credential>>]
+//   MintAction  = Create { seed: OutputReference } = 0 | Close = 1
+//   VaultAction = AgentPay = 0 | Deposit = 1 | Update = 2 | Revoke = 3
+
+env {
+    /// Hash of the `agent_vault` validator: the vault address and the NFT policy id.
+    vault_policy: Bytes,
+    /// Single-CBOR flat `agent_vault` validator script.
+    vault_script: Bytes,
+}
+
+/// Creates, funds, reconfigures and revokes the vault.
+party Owner;
+
+/// The AI agent: signs payments, provides collateral.
+party Agent;
+
+/// The agent_vault script address.
+party Vault;
+
+// ------------------------------------------------------------------- types
+
+// Plutus `Credential`.
+type Credential {
+    VerificationKey {
+        hash: Bytes,
+    },
+    Script {
+        hash: Bytes,
+    },
+}
+
+// Plutus `Referenced<Credential>` (stake credential).
+type StakeCredential {
+    Inline {
+        credential: Credential,
+    },
+    Pointer {
+        slot_number: Int,
+        transaction_index: Int,
+        certificate_index: Int,
+    },
+}
+
+// `Option<StakeCredential>`: `Some` is constructor 0, `None` constructor 1.
+type OptionalStake {
+    Some {
+        value: StakeCredential,
+    },
+    None,
+}
+
+// Plutus `Address`.
+type PlutusAddress {
+    payment_credential: Credential,
+    stake_credential: OptionalStake,
+}
+
+type VaultDatum {
+    owner: Bytes,
+    agent: Bytes,
+    allowed: List<PlutusAddress>,
+    period_ms: Int,
+    max_spend: Int,
+    max_fee: Int,
+    period_end: Int,
+    spent: Int,
+}
+
+type OutputReference {
+    transaction_id: Bytes,
+    output_index: Int,
+}
+
+type MintAction {
+    Create {
+        seed: OutputReference,
+    },
+    Close,
+}
+
+type VaultAction {
+    AgentPay,
+    Deposit,
+    Update,
+    Revoke,
+}
+
+// -------------------------------------------------------------------- txs
+
+/// Create a vault: consume `seed`, mint the vault NFT and lock `deposit`
+/// lovelace with the rules.
+tx create_vault(
+    /// The owner's UTxO consumed as the one-shot seed.
+    seed: UtxoRef,
+    /// The same seed, as the redeemer sees it.
+    seed_tx: Bytes,
+    seed_ix: Int,
+    /// Vault NFT asset name (seed tx id, first 31 bytes, + seed index).
+    token_name: Bytes,
+    /// Owner payment key hash (must sign).
+    owner_key: Bytes,
+    /// Agent payment key hash.
+    agent_key: Bytes,
+    allowed: List<PlutusAddress>,
+    period_ms: Int,
+    max_spend: Int,
+    max_fee: Int,
+    /// Lovelace locked in the vault.
+    deposit: Int,
+) {
+    input funding {
+        from: Owner,
+        ref: seed,
+        min_amount: Ada(deposit) + fees,
+    }
+
+    mint {
+        amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: MintAction::Create {
+            seed: OutputReference {
+                transaction_id: seed_tx,
+                output_index: seed_ix,
+            },
+        },
+    }
+
+    output vault_out {
+        to: Vault,
+        amount: AnyAsset(vault_policy, token_name, 1) + Ada(deposit),
+        datum: VaultDatum {
+            owner: owner_key,
+            agent: agent_key,
+            allowed: allowed,
+            period_ms: period_ms,
+            max_spend: max_spend,
+            max_fee: max_fee,
+            period_end: 0,
+            spent: 0,
+        },
+    }
+
+    output {
+        to: Owner,
+        amount: funding - Ada(deposit) - fees,
+    }
+
+    collateral {
+        from: Owner,
+        min_amount: fees,
+    }
+
+    signers {
+        Owner,
+    }
+
+    cardano::plutus_witness {
+        version: 3,
+        script: vault_script,
+    }
+}
+
+/// The owner adds `amount` lovelace to the vault.
+tx deposit(
+    token_name: Bytes,
+    amount: Int,
+) {
+    input vault_in {
+        from: Vault,
+        datum_is: VaultDatum,
+        min_amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: VaultAction::Deposit {},
+    }
+
+    input funding {
+        from: Owner,
+        min_amount: Ada(amount) + fees,
+    }
+
+    output {
+        to: Vault,
+        amount: vault_in + Ada(amount),
+        datum: VaultDatum {
+            owner: vault_in.owner,
+            agent: vault_in.agent,
+            allowed: vault_in.allowed,
+            period_ms: vault_in.period_ms,
+            max_spend: vault_in.max_spend,
+            max_fee: vault_in.max_fee,
+            period_end: vault_in.period_end,
+            spent: vault_in.spent,
+        },
+    }
+
+    output {
+        to: Owner,
+        amount: funding - Ada(amount) - fees,
+    }
+
+    collateral {
+        from: Owner,
+        min_amount: fees,
+    }
+
+    signers {
+        Owner,
+    }
+
+    cardano::plutus_witness {
+        version: 3,
+        script: vault_script,
+    }
+}
+
+/// The agent pays `payout` lovelace to `to` (must be on the allow-list). The
+/// vault pays the network fee; the budget is charged payout + `max_fee` (the
+/// fee cap, which the actual fee never exceeds).
+///
+/// The caller computes, from the datum and the time of `from_slot`:
+///   - `period_end`: end (POSIX ms) of the period containing that time, i.e.
+///     (time / period_ms + 1) * period_ms — the validator recomputes it;
+///   - `spent_before`: the datum's `spent` if its `period_end` equals that
+///     value, else 0.
+tx agent_pay(
+    token_name: Bytes,
+    to: Address,
+    payout: Int,
+    period_end: Int,
+    spent_before: Int,
+    /// Validity window, in slots. Both bounds must fall in one budget period.
+    from_slot: Int,
+    until_slot: Int,
+) {
+    input vault_in {
+        from: Vault,
+        datum_is: VaultDatum,
+        min_amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: VaultAction::AgentPay {},
+    }
+
+    output {
+        to: to,
+        amount: Ada(payout),
+    }
+
+    output {
+        to: Vault,
+        amount: vault_in - Ada(payout) - fees,
+        datum: VaultDatum {
+            owner: vault_in.owner,
+            agent: vault_in.agent,
+            allowed: vault_in.allowed,
+            period_ms: vault_in.period_ms,
+            max_spend: vault_in.max_spend,
+            max_fee: vault_in.max_fee,
+            period_end: period_end,
+            spent: spent_before + payout + vault_in.max_fee,
+        },
+    }
+
+    validity {
+        since_slot: from_slot,
+        until_slot: until_slot,
+    }
+
+    collateral {
+        from: Agent,
+        min_amount: fees,
+    }
+
+    signers {
+        Agent,
+    }
+
+    cardano::plutus_witness {
+        version: 3,
+        script: vault_script,
+    }
+}
+
+/// The owner rewrites the rules: new agent key, allow-list and limits. Funds
+/// stay in the vault; the spending state is kept.
+tx update_rules(
+    token_name: Bytes,
+    agent_key: Bytes,
+    allowed: List<PlutusAddress>,
+    period_ms: Int,
+    max_spend: Int,
+    max_fee: Int,
+) {
+    input vault_in {
+        from: Vault,
+        datum_is: VaultDatum,
+        min_amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: VaultAction::Update {},
+    }
+
+    input gas {
+        from: Owner,
+        min_amount: fees,
+    }
+
+    output {
+        to: Vault,
+        amount: vault_in,
+        datum: VaultDatum {
+            owner: vault_in.owner,
+            agent: agent_key,
+            allowed: allowed,
+            period_ms: period_ms,
+            max_spend: max_spend,
+            max_fee: max_fee,
+            period_end: vault_in.period_end,
+            spent: vault_in.spent,
+        },
+    }
+
+    output {
+        to: Owner,
+        amount: gas - fees,
+    }
+
+    collateral {
+        from: Owner,
+        min_amount: fees,
+    }
+
+    signers {
+        Owner,
+    }
+
+    cardano::plutus_witness {
+        version: 3,
+        script: vault_script,
+    }
+}
+
+/// The owner closes the vault: burn the NFT, every lovelace goes back to the
+/// owner.
+tx revoke(
+    token_name: Bytes,
+) {
+    input vault_in {
+        from: Vault,
+        datum_is: VaultDatum,
+        min_amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: VaultAction::Revoke {},
+    }
+
+    burn {
+        amount: AnyAsset(vault_policy, token_name, 1),
+        redeemer: MintAction::Close {},
+    }
+
+    output {
+        to: Owner,
+        amount: vault_in - AnyAsset(vault_policy, token_name, 1) - fees,
+    }
+
+    collateral {
+        from: Owner,
+        min_amount: fees,
+    }
+
+    signers {
+        Owner,
+    }
+
+    cardano::plutus_witness {
+        version: 3,
+        script: vault_script,
+    }
+}

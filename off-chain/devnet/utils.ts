@@ -197,7 +197,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 export class TestDevnet {
     private constructor(
         readonly trpUrl: string,
-        private readonly minibfUrl: string,
+        readonly minibfUrl: string,
         private readonly proc: ChildProcess,
         private readonly workdir: string,
         private readonly walletsByName: Map<string, DevnetWallet>,

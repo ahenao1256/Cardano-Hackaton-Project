@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tx3 off-chain (Gift Card) for AgentVault",
+  "description": "Tx3 off-chain for AgentVault: an on-chain spending budget for an AI agent",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc"
