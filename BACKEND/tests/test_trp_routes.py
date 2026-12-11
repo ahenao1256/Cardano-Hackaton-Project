@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 from BACKEND.routes import trp_routes
 from BACKEND.settings import settings
@@ -19,6 +20,25 @@ class TrpProxyTests(unittest.TestCase):
     def setUp(self) -> None:
         with trp_routes._rate_limit_lock:
             trp_routes._rate_limit_hits.clear()
+
+    def test_client_ip_uses_last_nonempty_forwarded_address(self) -> None:
+        request = Request(
+            {
+                "type": "http",
+                "method": "GET",
+                "path": "/",
+                "query_string": b"",
+                "headers": [
+                    (
+                        b"x-forwarded-for",
+                        b"203.0.113.8, 198.51.100.27, ",
+                    )
+                ],
+                "client": ("127.0.0.1", 12345),
+            }
+        )
+
+        self.assertEqual(trp_routes._client_ip(request), "198.51.100.27")
 
     def test_rejects_non_allowlisted_method_before_upstream(self) -> None:
         with patch("BACKEND.routes.trp_routes.httpx.AsyncClient") as upstream:

@@ -46,7 +46,11 @@ def _rpc_error(
 def _client_ip(request: Request) -> str:
     forwarded_for = request.headers.get("x-forwarded-for")
     if forwarded_for:
-        return forwarded_for.split(",", 1)[0].strip()
+        forwarded_ips = [
+            ip.strip() for ip in forwarded_for.split(",") if ip.strip()
+        ]
+        if forwarded_ips:
+            return forwarded_ips[-1]
     return request.client.host if request.client else "local"
 
 

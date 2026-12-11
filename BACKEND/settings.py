@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     use_onchain_tx3: bool = True
     llm_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
-    frontend_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    frontend_origins: str = "https://vercel.app,http://localhost:3000,http://127.0.0.1:3000"
     # Global cap on POST /api/agent/execute across all callers (the web app
     # reaches the backend through its own proxy, so per-IP limits see few IPs).
     # Each real run spends from the vault and the Gemini quota. 0 disables it.

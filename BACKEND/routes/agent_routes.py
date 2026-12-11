@@ -204,6 +204,11 @@ def get_agent_vaults() -> list[AgentVaultSummary]:
 
 @router.post("/reset-demo", response_model=VaultRulesState)
 def reset_demo() -> VaultRulesState:
+    if vault_client.real_mode:
+        raise HTTPException(
+            status_code=403,
+            detail="Demo reset is disabled in onchain mode",
+        )
     with _logs_lock:
         _execution_logs.clear()
         return vault_client.reset_period_spending()

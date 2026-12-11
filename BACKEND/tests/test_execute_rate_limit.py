@@ -62,6 +62,27 @@ class ExecuteRateLimitTests(unittest.TestCase):
                 self.assertIsNone(agent_routes._reserve_execute_slot(now=0.0))
         self.assertEqual(len(agent_routes._execute_hits), 0)
 
+    def test_reset_demo_is_forbidden_in_onchain_mode(self) -> None:
+        log_entry = object()
+        historical_logs = [log_entry]
+        with (
+            patch.object(agent_routes.vault_client, "_real_mode", True),
+            patch.object(
+                agent_routes.vault_client,
+                "reset_period_spending",
+            ) as reset_period_spending,
+            patch.object(agent_routes, "_execution_logs", historical_logs),
+        ):
+            response = self.client.post("/api/agent/reset-demo")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["detail"],
+            "Demo reset is disabled in onchain mode",
+        )
+        self.assertEqual(historical_logs, [log_entry])
+        reset_period_spending.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
