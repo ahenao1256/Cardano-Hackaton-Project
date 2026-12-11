@@ -15,6 +15,12 @@ class VaultRulesState(BaseModel):
     max_fee_ada: float = 2.0
     whitelisted_destinations: list[str]
     is_revoked: bool
+    execution_mode: Literal["onchain", "simulation"]
+
+
+class AgentVaultSummary(VaultRulesState):
+    token_name: str
+    utxo: str
 
 
 class PaymentRequest(BaseModel):
@@ -27,6 +33,12 @@ class AgentTaskRequest(BaseModel):
     prompt: str
     use_real_llm: bool = True
     simulate_attack: bool = False
+    token_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=64,
+        pattern=r"^(?:[0-9a-fA-F]{2})+$",
+    )
 
 
 class AgentExecutionLog(BaseModel):

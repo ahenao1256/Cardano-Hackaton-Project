@@ -4,7 +4,7 @@ from threading import Lock
 from typing import Callable, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from google.genai import errors
 
 from BACKEND.models.ai_agent import AgentVaultBrain, GeminiAgentError
@@ -13,6 +13,7 @@ from BACKEND.schemas.vault_schemas import (
     AgentExecutionLog,
     AgentTaskRequest,
     AgentTaskResponse,
+    AgentVaultSummary,
     VaultRulesState,
 )
 from BACKEND.settings import settings
@@ -28,6 +29,7 @@ vault_client = AgentVaultClient(
         # preprod accept and reject the same payments.
         whitelisted_destinations=[settings.masumi_pay_to_address],
         is_revoked=False,
+        execution_mode="simulation",
     )
 )
 _execution_logs: list[AgentExecutionLog] = []
@@ -93,6 +95,7 @@ async def execute_agent_task(task: AgentTaskRequest) -> AgentTaskResponse:
     brain = AgentVaultBrain(
         vault_client=vault_client,
         log_callback=_make_request_logger(request_logs),
+        token_name=task.token_name,
     )
     try:
         prompt = task.prompt
@@ -145,8 +148,20 @@ def get_agent_logs() -> list[AgentExecutionLog]:
 
 
 @router.get("/vault-state", response_model=VaultRulesState)
-def get_vault_state() -> VaultRulesState:
-    return vault_client.get_state()
+def get_vault_state(
+    token_name: str | None = Query(
+        default=None,
+        min_length=2,
+        max_length=64,
+        pattern=r"^(?:[0-9a-fA-F]{2})+$",
+    ),
+) -> VaultRulesState:
+    return vault_client.get_state(token_name=token_name)
+
+
+@router.get("/vaults", response_model=list[AgentVaultSummary])
+def get_agent_vaults() -> list[AgentVaultSummary]:
+    return vault_client.list_agent_vaults()
 
 
 @router.post("/reset-demo", response_model=VaultRulesState)

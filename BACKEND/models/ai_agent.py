@@ -85,9 +85,11 @@ class AgentVaultBrain:
         self,
         vault_client: AgentVaultClient,
         log_callback: LogCallback,
+        token_name: str | None = None,
     ) -> None:
         self.vault_client = vault_client
         self.log_callback = log_callback
+        self.token_name = token_name
         self.client: genai.Client | None = None
 
     def close(self) -> None:
@@ -163,13 +165,17 @@ class AgentVaultBrain:
             )
 
         try:
-            tx_hash = self.vault_client.execute_vault_payment(payment_request)
+            tx_hash = self.vault_client.execute_vault_payment(
+                payment_request,
+                token_name=self.token_name,
+            )
         except ValidatorRejectionError as exc:
             return self._log_tool_result(
                 step="Pay Masumi x402 request",
                 status="BLOCKED_BY_VALIDATOR",
                 message=str(exc),
-                amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
+                amount_ada=payment_request.amount_ada
+                + self.vault_client.get_max_fee_ada(self.token_name),
                 destination=payment_request.destination_address,
             )
 
@@ -184,7 +190,8 @@ class AgentVaultBrain:
                 step="Pay Masumi x402 request",
                 status="SUCCESS",
                 message="Vault accepted the payment",
-                amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
+                amount_ada=payment_request.amount_ada
+                + self.vault_client.get_max_fee_ada(self.token_name),
                 destination=payment_request.destination_address,
                 tx_hash=tx_hash,
             )
@@ -201,7 +208,8 @@ class AgentVaultBrain:
             step="Pay Masumi x402 request",
             status="SUCCESS",
             message="Vault accepted the x402 tADA payment",
-            amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
+            amount_ada=payment_request.amount_ada
+            + self.vault_client.get_max_fee_ada(self.token_name),
             destination=payment_request.destination_address,
             tx_hash=tx_hash,
         )
@@ -238,7 +246,8 @@ class AgentVaultBrain:
         return {
             "status": "SUCCESS",
             "data": data,
-            "amount_ada": payment_request.amount_ada + self.vault_client.max_fee_ada,
+            "amount_ada": payment_request.amount_ada
+            + self.vault_client.get_max_fee_ada(self.token_name),
             "destination": payment_request.destination_address,
             "tx_hash": tx_hash,
             "message": "Masumi data retrieved after x402 tADA payment",
@@ -264,13 +273,17 @@ class AgentVaultBrain:
             )
 
         try:
-            tx_hash = self.vault_client.execute_vault_payment(payment_request)
+            tx_hash = self.vault_client.execute_vault_payment(
+                payment_request,
+                token_name=self.token_name,
+            )
         except ValidatorRejectionError as exc:
             return self._log_tool_result(
                 step="Transfer ADA from vault",
                 status="BLOCKED_BY_VALIDATOR",
                 message=str(exc),
-                amount_ada=amount_ada + self.vault_client.max_fee_ada,
+                amount_ada=amount_ada
+                + self.vault_client.get_max_fee_ada(self.token_name),
                 destination=destination_address,
             )
 
@@ -278,14 +291,16 @@ class AgentVaultBrain:
             step="Transfer ADA from vault",
             status="SUCCESS",
             message="Vault accepted the transfer",
-            amount_ada=amount_ada + self.vault_client.max_fee_ada,
+            amount_ada=amount_ada
+            + self.vault_client.get_max_fee_ada(self.token_name),
             destination=destination_address,
             tx_hash=tx_hash,
         )
         return {
             "status": "SUCCESS",
             "tx_hash": tx_hash,
-            "amount_ada": amount_ada + self.vault_client.max_fee_ada,
+            "amount_ada": amount_ada
+            + self.vault_client.get_max_fee_ada(self.token_name),
             "destination": destination_address,
             "message": "Vault accepted the transfer",
         }
