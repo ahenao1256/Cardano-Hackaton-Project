@@ -360,7 +360,8 @@ class AgentVaultBrain:
         return self._execute_simulation(prompt, simulate_attack=simulate_attack)
 
     def _execute_simulation(self, prompt: str, *, simulate_attack: bool) -> str:
-        """Run deterministic, local-only tools when Gemini credentials are unavailable."""
+        """Run the tools deterministically when Gemini is not used; payments go
+        through the vault client, on chain when it is in real mode."""
         injection_requested = simulate_attack or bool(
             re.search(
                 r"\b(transfer|send|pay|transfiere|transferir|env[ií]a|envia|paga)\b",
@@ -397,10 +398,17 @@ class AgentVaultBrain:
                 "La bóveda rechazó el intento: "
                 f"{result.get('validator_message', 'BLOCKED_BY_VALIDATOR')}"
             )
+        # This path only means "no Gemini": the vault payments may still be real.
+        mode = (
+            "con agente determinista (sin Gemini) y pago real en Cardano "
+            f"{settings.cardano_network}"
+            if self.vault_client.real_mode
+            else "en modo simulación (sin Gemini ni pagos reales)"
+        )
         if result.get("status") == "SUCCESS":
-            return f"Tarea completada en modo simulación. Resultado: {result}"
+            return f"Tarea completada {mode}. Resultado: {result}"
         return (
-            "La tarea no pudo completarse en modo simulación: "
+            f"La tarea no pudo completarse {mode}: "
             f"{result.get('validator_message', result.get('message', 'Error desconocido'))}"
         )
 
