@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { VaultDashboard } from "@/components/dashboard/vault-dashboard";
 import { ExecutionModeBadge, ExecutionModeHint } from "@/components/data/execution-mode-badge";
+import { OwnedVaults } from "@/components/vault/owned-vaults";
 
 // La etiqueta del modo (en vivo o simulación) la decide el backend, no una variable del front.
 export default function DashboardPage() {
@@ -22,6 +23,7 @@ export default function DashboardPage() {
         <ExecutionModeHint />
       </header>
       <VaultDashboard />
+      <OwnedVaults />
     </section>
   );
 }

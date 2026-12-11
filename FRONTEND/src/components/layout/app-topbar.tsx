@@ -2,6 +2,7 @@ import { Radio } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
+import { TopbarRevokeButton } from "@/components/vault/revoke-owned-vault";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { WalletNetworkBanner } from "@/components/wallet/wallet-network-banner";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -25,6 +26,8 @@ export function AppTopbar() {
             <span className="sr-only">{t("networkLabel")}: </span>
             {t("network")}
           </Badge>
+
+          <TopbarRevokeButton />
 
           <LocaleSwitcher />
 
