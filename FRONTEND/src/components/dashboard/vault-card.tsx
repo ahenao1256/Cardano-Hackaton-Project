@@ -9,6 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { QUOTA_LEVEL, getQuota } from "@/lib/data/quota";
 import type { Vault } from "@/lib/data/types";
+import { RevokeOwnedVaultButton } from "@/components/vault/revoke-owned-vault";
 import { QuotaBar } from "./quota-bar";
 
 export function VaultCard({ vault }: { vault: Vault }) {
@@ -59,26 +60,34 @@ export function VaultCard({ vault }: { vault: Vault }) {
 
       {vault.isRevoked ? null : (
         <CardFooter className="justify-end">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {/* aria-disabled en vez de disabled: el botón sigue enfocable y el tooltip llega con teclado. */}
-              <Button
-                type="button"
-                variant="destructive"
-                aria-disabled="true"
-                aria-describedby={revokeHintId}
-                className="cursor-not-allowed opacity-50"
-                onClick={(event) => event.preventDefault()}
-              >
-                <ShieldOff aria-hidden="true" />
-                {t("revoke")}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">{t("comingSoon")}</TooltipContent>
-          </Tooltip>
-          <span id={revokeHintId} className="sr-only">
-            {t("revokeSoon")}
-          </span>
+          {/* Con una bóveda propia en la wallet, Revocar abre la confirmación on-chain. */}
+          <RevokeOwnedVaultButton
+            label={t("revoke")}
+            fallback={
+              <>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    {/* aria-disabled en vez de disabled: el botón sigue enfocable y el tooltip llega con teclado. */}
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      aria-disabled="true"
+                      aria-describedby={revokeHintId}
+                      className="cursor-not-allowed opacity-50"
+                      onClick={(event) => event.preventDefault()}
+                    >
+                      <ShieldOff aria-hidden="true" />
+                      {t("revoke")}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">{t("comingSoon")}</TooltipContent>
+                </Tooltip>
+                <span id={revokeHintId} className="sr-only">
+                  {t("revokeSoon")}
+                </span>
+              </>
+            }
+          />
         </CardFooter>
       )}
     </Card>

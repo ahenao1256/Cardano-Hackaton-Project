@@ -2,6 +2,7 @@ import { FlaskConical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { VaultDashboard } from "@/components/dashboard/vault-dashboard";
 import { Badge } from "@/components/ui/badge";
+import { OwnedVaults } from "@/components/vault/owned-vaults";
 
 // Mientras el origen sea el mock del backend, el panel lo dice: los pagos son simulados.
 const isDemo = process.env.NEXT_PUBLIC_DATA_SOURCE !== "onchain";
@@ -30,6 +31,7 @@ export default function DashboardPage() {
         {isDemo ? <p className="text-xs text-muted-foreground">{t("demoDataHint")}</p> : null}
       </header>
       <VaultDashboard />
+      <OwnedVaults />
     </section>
   );
 }
