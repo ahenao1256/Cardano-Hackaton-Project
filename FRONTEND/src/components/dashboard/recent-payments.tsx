@@ -4,7 +4,8 @@ import { ArrowRight, Receipt } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { displayDestination, latestLogs, shortenHash } from "@/lib/data/display";
+import { displayDestination, latestLogs } from "@/lib/data/display";
+import { TxHash } from "@/components/data/tx-hash";
 import { formatTada } from "@/lib/data/quota";
 import { PAYMENT_STATUS, type AgentLog } from "@/lib/data/types";
 import { PaymentStatusBadge } from "./payment-status-badge";
@@ -69,14 +70,7 @@ function PaymentList({ logs }: { logs: AgentLog[] }) {
                   ? t("toDestination", { destination: displayDestination(log.destination) })
                   : t("noDestination")}
                 <span aria-hidden="true"> · </span>
-                {log.txHash ? (
-                  <>
-                    <span className="font-mono">{shortenHash(log.txHash)}</span>
-                    {log.simulated ? ` (${t("simulatedTx")})` : null}
-                  </>
-                ) : (
-                  t("noTx")
-                )}
+                <TxHash log={log} />
               </p>
               {log.status !== PAYMENT_STATUS.approved && log.validatorMessage ? (
                 <p

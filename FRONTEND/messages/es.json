@@ -119,8 +119,14 @@
   "Dashboard": {
     "title": "Bóveda",
     "subtitle": "El presupuesto de tu agente en este periodo, los destinos que puede pagar y sus últimos pagos.",
-    "demoData": "Datos de demo",
-    "demoDataHint": "Los datos vienen del backend de demo. Los pagos son simulados y sus hashes de transacción no existen en la cadena.",
+    "mode": {
+      "live": "En vivo en preprod",
+      "simulation": "Simulación",
+      "unknown": "Modo por confirmar",
+      "liveHint": "Los pagos son transacciones reales en la testnet preprod de Cardano. Abre cualquier hash en Cardanoscan para comprobarlo.",
+      "simulationHint": "El backend está en modo simulación: revisa cada pago contra las reglas de la bóveda, pero nada llega a la cadena y los hashes de transacción no existen.",
+      "unknownHint": "El modo se confirma con el primer pago del agente: un hash real indica en vivo en preprod; uno simulado, simulación."
+    },
     "vaultTitle": "Bóveda del agente",
     "statusActive": "Activa",
     "statusRevoked": "Revocada",
@@ -152,6 +158,7 @@
       "error": "Error"
     },
     "simulatedTx": "Tx simulada",
+    "viewOnExplorer": "Ver la transacción {hash} en Cardanoscan (abre en una pestaña nueva)",
     "noTx": "Sin transacción",
     "toDestination": "A {destination}",
     "noDestination": "Sin destino",
