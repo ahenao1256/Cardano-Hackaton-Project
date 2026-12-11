@@ -1,4 +1,7 @@
 import asyncio
+import math
+import time
+from collections import deque
 from datetime import datetime, timezone
 from threading import Lock
 from typing import Callable, Literal
@@ -34,6 +37,30 @@ vault_client = AgentVaultClient(
 )
 _execution_logs: list[AgentExecutionLog] = []
 _logs_lock = Lock()
+
+EXECUTE_WINDOW_SECONDS = 3600
+_execute_hits: deque[float] = deque()
+_execute_lock = Lock()
+
+
+def _reserve_execute_slot(now: float | None = None) -> float | None:
+    """Take one slot of the global hourly cap on /execute.
+
+    Returns None when the run may go ahead, or the seconds until a slot
+    frees up when the cap is reached. The cap is global, not per IP: what it
+    protects is the demo vault's budget and the Gemini quota, whoever calls.
+    """
+    limit = settings.execute_max_per_hour
+    if limit <= 0:
+        return None
+    current_time = time.monotonic() if now is None else now
+    with _execute_lock:
+        while _execute_hits and current_time - _execute_hits[0] >= EXECUTE_WINDOW_SECONDS:
+            _execute_hits.popleft()
+        if len(_execute_hits) >= limit:
+            return EXECUTE_WINDOW_SECONDS - (current_time - _execute_hits[0])
+        _execute_hits.append(current_time)
+        return None
 
 
 def _record_log(
@@ -91,6 +118,17 @@ def _make_request_logger(
 
 @router.post("/execute", response_model=AgentTaskResponse)
 async def execute_agent_task(task: AgentTaskRequest) -> AgentTaskResponse:
+    wait_seconds = _reserve_execute_slot()
+    if wait_seconds is not None:
+        retry_after = max(1, math.ceil(wait_seconds))
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Demo limit reached: at most {settings.execute_max_per_hour} "
+                f"agent runs per hour. Try again in {math.ceil(retry_after / 60)} min."
+            ),
+            headers={"Retry-After": str(retry_after)},
+        )
     request_logs: list[AgentExecutionLog] = []
     brain = AgentVaultBrain(
         vault_client=vault_client,
