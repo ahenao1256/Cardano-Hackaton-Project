@@ -1,0 +1,250 @@
+{
+  "Metadata": {
+    "title": "AgentVault",
+    "description": "Dale a tu agente de IA un presupuesto, no tu billetera. Límites de gasto on-chain para agentes de IA en Cardano."
+  },
+  "Brand": {
+    "name": "AgentVault",
+    "home": "Inicio de AgentVault",
+    "team": "por el equipo <name>Skynet</name>"
+  },
+  "Landing": {
+    "eyebrow": "Límites de gasto on-chain en Cardano",
+    "title": "Dale a tu agente de IA un presupuesto, no tu billetera.",
+    "subtitle": "Una bóveda en Cardano que limita lo que tu agente puede gastar. Las reglas las impone el validador, no el código del agente.",
+    "launch": "Abrir la app"
+  },
+  "Nav": {
+    "label": "Navegación principal",
+    "dashboard": "Panel",
+    "agentConsole": "Consola del agente",
+    "history": "Historial",
+    "newVault": "Nueva bóveda",
+    "agents": "Agentes",
+    "reports": "Reportes",
+    "marketplace": "Marketplace",
+    "soon": "Pronto",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "skipToContent": "Saltar al contenido"
+  },
+  "Topbar": {
+    "networkLabel": "Red",
+    "network": "Preprod"
+  },
+  "Wallet": {
+    "connect": "Conectar billetera",
+    "connecting": "Conectando…",
+    "dialogTitle": "Conecta una billetera",
+    "dialogDescription": "Elige una billetera de Cardano instalada en este navegador. AgentVault funciona en la red de pruebas Preprod.",
+    "close": "Cerrar",
+    "loadingWallets": "Buscando billeteras instaladas…",
+    "installedWallets": "Billeteras instaladas",
+    "connectTo": "Conectar {wallet}",
+    "connectingTo": "Conectando con {wallet}…",
+    "approveInWallet": "Aprueba la solicitud en la extensión de tu billetera.",
+    "errorTitle": "No se pudo conectar",
+    "errors": {
+      "rejected": "La solicitud de conexión se rechazó en la billetera.",
+      "unavailable": "La extensión de la billetera no responde. Recarga la página e inténtalo de nuevo.",
+      "unknown": "Algo falló al conectar. Inténtalo de nuevo."
+    },
+    "retry": "Reintentar",
+    "chooseAnother": "Elegir otra billetera",
+    "emptyTitle": "No encontramos billeteras de Cardano",
+    "emptyDescription": "Instala Lace o Eternl en este navegador, cámbiala a Preprod y recarga esta página.",
+    "installLace": "Instalar Lace",
+    "installEternl": "Instalar Eternl",
+    "opensInNewTab": "(se abre en una pestaña nueva)",
+    "menuLabel": "Billetera {address}",
+    "connectedWith": "Conectada con {wallet}",
+    "balance": "Saldo",
+    "unit": "tADA",
+    "balanceUnavailable": "No disponible",
+    "copyAddress": "Copiar dirección",
+    "viewOnExplorer": "Ver en Cardanoscan",
+    "disconnect": "Desconectar",
+    "toastConnected": "Conectada a {wallet}",
+    "toastDisconnected": "Billetera desconectada",
+    "toastCopied": "Dirección copiada",
+    "toastCopyFailed": "No se pudo copiar la dirección",
+    "wrongNetworkShort": "Red equivocada",
+    "wrongNetwork": "Cambia tu billetera a Preprod",
+    "wrongNetworkDetail": "Tu billetera está en Mainnet. AgentVault solo funciona en la red de pruebas Preprod, por eso no se muestra el saldo.",
+    "unknownNetwork": "No pudimos confirmar la red de tu billetera. Asegúrate de que esté en Preprod.",
+    "testnetNote": "Tu billetera reporta una red de pruebas. Asegúrate de que sea Preprod y no Preview."
+  },
+  "LocaleSwitcher": {
+    "label": "Idioma",
+    "en": "EN",
+    "es": "ES",
+    "enFull": "Inglés",
+    "esFull": "Español"
+  },
+  "Pages": {
+    "placeholder": "Esta pantalla está en construcción.",
+    "dashboard": {
+      "title": "Panel",
+      "description": "Aquí verás el saldo de la bóveda, el cupo del periodo y los últimos pagos."
+    },
+    "agent": {
+      "title": "Consola del agente",
+      "description": "Ejecuta tareas y mira cómo el validador aprueba o bloquea cada pago."
+    },
+    "history": {
+      "title": "Historial",
+      "description": "Cada intento de pago, con su hash de transacción y el mensaje del validador."
+    },
+    "newVault": {
+      "title": "Nueva bóveda",
+      "description": "Define la address del agente, el cupo del periodo y los destinos permitidos."
+    },
+    "agents": {
+      "title": "Agentes",
+      "description": "Administra varios agentes y bóvedas desde un solo lugar."
+    },
+    "reports": {
+      "title": "Reportes",
+      "description": "Exporta reportes de auditoría del gasto de tu agente."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Descubre servicios que tu agente puede pagar."
+    }
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "back": "Volver al inicio"
+  },
+  "Dashboard": {
+    "title": "Bóveda",
+    "subtitle": "El presupuesto de tu agente en este periodo, los destinos que puede pagar y sus últimos pagos.",
+    "demoData": "Datos de demo",
+    "demoDataHint": "Los datos vienen del backend de demo. Los pagos son simulados y sus hashes de transacción no existen en la cadena.",
+    "vaultTitle": "Bóveda del agente",
+    "statusActive": "Activa",
+    "statusRevoked": "Revocada",
+    "nearLimit": "Cerca del límite",
+    "limitReached": "Límite alcanzado",
+    "spentThisPeriod": "Gastado en este periodo",
+    "unit": "tADA",
+    "quotaValueText": "{spent} de {limit} tADA gastados",
+    "remaining": "Quedan {amount} tADA en este periodo",
+    "revokedNote": "Esta bóveda está revocada. El agente no puede gastar de ella.",
+    "revoke": "Revocar",
+    "comingSoon": "Muy pronto",
+    "revokeSoon": "Revocar desde el panel estará disponible muy pronto.",
+    "destinationsTitle": "Destinos autorizados",
+    "destinationsDescription": "Las únicas direcciones a las que el validador deja pagar al agente.",
+    "destinationsEmpty": "Aún no hay destinos autorizados.",
+    "copyDestination": "Copiar la dirección {address}",
+    "toastCopied": "Dirección copiada",
+    "toastCopyFailed": "No se pudo copiar la dirección",
+    "paymentsTitle": "Últimos pagos",
+    "paymentsDescription": "Los cinco intentos de pago más recientes de tu agente.",
+    "viewAll": "Ver todo",
+    "paymentsEmptyTitle": "Aún no hay pagos",
+    "paymentsEmptyDescription": "Ejecuta una tarea desde la consola del agente para ver aquí sus pagos.",
+    "openConsole": "Abrir la consola del agente",
+    "status": {
+      "approved": "Aprobado",
+      "blocked": "Bloqueado por el validador",
+      "error": "Error"
+    },
+    "simulatedTx": "Tx simulada",
+    "noTx": "Sin transacción",
+    "toDestination": "A {destination}",
+    "noDestination": "Sin destino",
+    "errorTitle": "No se pudo conectar con el backend de la bóveda",
+    "errorDescription": "El panel no pudo cargar tu bóveda. Revisa que el backend esté corriendo e inténtalo de nuevo.",
+    "errorInvalid": "El backend respondió con datos que el panel no entiende. Revisa que las versiones del frontend y del backend coincidan.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "connectionLost": "Se perdió la conexión. Reintentando…",
+    "logsError": "No se pudieron cargar los últimos pagos.",
+    "loading": "Cargando la bóveda…"
+  },
+  "Agent": {
+    "subtitle": "Dale una tarea al agente y mira cómo el validador aprueba o bloquea cada pago que intenta.",
+    "taskLabel": "Tarea para el agente",
+    "taskHint": "El agente solo puede pagar a destinos autorizados y dentro del presupuesto del periodo.",
+    "taskPlaceholder": "Consulta los datos de mercado de Cardano en el servicio Masumi",
+    "charCount": "{count}/{max}",
+    "examplesLabel": "Prueba un ejemplo",
+    "examples": {
+      "marketData": "Consulta los datos de mercado de Cardano en el servicio Masumi",
+      "price": "Trae el precio de ADA y el volumen de hoy",
+      "report": "Compra el reporte de mercado de Masumi de esta semana"
+    },
+    "run": "Ejecutar tarea",
+    "running": "Ejecutando la tarea…",
+    "attack": "Simular prompt injection",
+    "attacking": "Simulando el ataque…",
+    "attackHint": "Envía la tarea con una instrucción oculta que intenta vaciar la bóveda hacia una dirección desconocida.",
+    "shortcut": "Pulsa Ctrl + Enter para ejecutar la tarea.",
+    "validation": {
+      "empty": "Primero escribe una tarea para el agente.",
+      "tooLong": "La tarea debe tener menos de {max} caracteres."
+    },
+    "resultTitle": "Resultado",
+    "resultIdle": "Ejecuta una tarea para ver qué hace el agente y qué decide el validador.",
+    "injection": "Prompt injection",
+    "answeredIn": "Respondió en {seconds} s",
+    "outcome": {
+      "approved": {
+        "title": "Pago aprobado",
+        "description": "El validador aprobó {amount} tADA hacia un destino autorizado."
+      },
+      "blocked": {
+        "title": "Bloqueado por el validador",
+        "description": "El validador rechazó {amount} tADA hacia {destination}. Los fondos siguen en la bóveda."
+      },
+      "error": {
+        "title": "El pago falló",
+        "description": "El agente tuvo un error al pagar. No se gastó nada."
+      },
+      "none": {
+        "title": "No hizo falta pagar",
+        "description": "El agente terminó la tarea sin intentar ningún pago."
+      }
+    },
+    "validatorMessage": "Mensaje del validador",
+    "agentResponse": "Respuesta del agente",
+    "logsTitle": "Registro del agente",
+    "logsDescription": "Intentos de pago de esta sesión, del más nuevo al más viejo.",
+    "logsEmpty": "Aún no hay actividad. Ejecuta una tarea para ver aquí cada intento de pago.",
+    "taskError": {
+      "unreachable": {
+        "title": "No se puede contactar el backend del agente",
+        "description": "La tarea no se envió. Revisa que el backend esté corriendo y vuelve a intentarlo."
+      },
+      "agentFailed": {
+        "title": "El agente no pudo terminar la tarea",
+        "description": "El backend reportó una falla en el agente o en el servicio de pago. Vuelve a intentarlo en un momento."
+      },
+      "server": {
+        "title": "El backend no respondió la tarea",
+        "description": "El backend, o la conexión con él, devolvió un error. Revisa que el backend esté corriendo y vuelve a intentarlo."
+      },
+      "invalid": {
+        "title": "Respuesta inesperada del backend",
+        "description": "El backend respondió con datos que la consola no entiende. Revisa que las versiones del frontend y del backend coincidan."
+      },
+      "unknown": {
+        "title": "Algo salió mal",
+        "description": "La tarea no se pudo ejecutar. Vuelve a intentarlo."
+      }
+    },
+    "errorDetail": "Detalle: {detail}",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "quotaTitle": "Presupuesto del periodo",
+    "quotaUnavailable": "El presupuesto no está disponible en este momento.",
+    "resetDemo": "Reiniciar demo",
+    "resetting": "Reiniciando…",
+    "resetHint": "Devuelve a 0 el gasto de este periodo y borra el registro del agente.",
+    "toastReset": "Demo reiniciada: el presupuesto vuelve a {amount} tADA",
+    "toastResetFailed": "No se pudo reiniciar la demo",
+    "viewHistory": "Ver el historial completo"
+  }
+}

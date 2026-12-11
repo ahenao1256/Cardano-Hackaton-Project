@@ -1,0 +1,4 @@
+tx3-sdk==0.15.0
+pycardano
+cbor2<6  # cbor2 6 breaks pycardano
+httpx

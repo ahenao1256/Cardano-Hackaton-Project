@@ -1,0 +1,34 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DATA_ERROR, DataSourceError } from "./errors";
+import { getDataSource } from "./index";
+import { resetDemoMutationOptions, runAgentTaskMutationOptions } from "./mutations";
+import { agentLogsQueryOptions, vaultQueryOptions } from "./queries";
+
+/** Estado de la bóveda, con polling de 2 s. */
+export function useVault() {
+  return useQuery(vaultQueryOptions(getDataSource()));
+}
+
+/** Logs del agente (el más reciente primero), con polling de 2 s. */
+export function useAgentLogs() {
+  return useQuery(agentLogsQueryOptions(getDataSource()));
+}
+
+/** Ejecuta una tarea del agente; al terminar refresca la bóveda y los logs. */
+export function useRunAgentTask() {
+  const queryClient = useQueryClient();
+  return useMutation(runAgentTaskMutationOptions(getDataSource(), queryClient));
+}
+
+const resetUnavailable = () =>
+  Promise.reject(new DataSourceError(DATA_ERROR.notImplemented, "resetDemo is not available"));
+
+/** Reinicia la demo. `available` es false si el origen de datos no lo permite. */
+export function useResetDemo() {
+  const queryClient = useQueryClient();
+  const options = resetDemoMutationOptions(getDataSource(), queryClient);
+  const mutation = useMutation(options ?? { mutationKey: ["reset-demo"], mutationFn: resetUnavailable });
+  return { available: options !== null, ...mutation };
+}

@@ -1,0 +1,23 @@
+# Recetas del frontend de AgentVault (Next.js). Se ejecutan desde FRONTEND/.
+
+# Compila la app para producción.
+build:
+    npm run build
+
+# Valida lint y tipos y corre las pruebas unitarias (Vitest).
+test:
+    npm run lint
+    npm run typecheck
+    npm test
+
+# Borra los artefactos de compilación.
+clean:
+    rm -rf .next
+
+# Instala las dependencias.
+install:
+    npm install
+
+# Instala y arranca el servidor de desarrollo en http://localhost:3000.
+dev:
+    npm install && npm run dev

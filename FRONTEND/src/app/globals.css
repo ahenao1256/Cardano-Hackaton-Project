@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Tema oscuro único: la clase .dark va fija en <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tokens del sistema de diseño de AgentVault (MASTER.md).
+ * Los componentes usan solo estas variables, nunca hex sueltos.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --background: #0b0b14;
+  --card: #13131f;
+  --card-foreground: #eceaf5;
+  --popover: #1a1a2a;
+  --popover-foreground: #eceaf5;
+  --input: #1a1a2a;
+  --border: #24243a;
+
+  /* Texto */
+  --foreground: #eceaf5;
+  --muted: #1a1a2a;
+  --muted-foreground: #9a98b0;
+
+  /* Marca */
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --primary-soft: #a78bfa;
+  --ring: #8b5cf6;
+  /* Paradas del tornasol, también usadas por el isotipo en SVG. */
+  --iridescent-1: #8b5cf6;
+  --iridescent-2: #22d3ee;
+  --iridescent-3: #34d399;
+  --iridescent: linear-gradient(
+    135deg,
+    var(--iridescent-1) 0%,
+    var(--iridescent-2) 55%,
+    var(--iridescent-3) 100%
+  );
+  --iridescent-foreground: #0b0b14;
+
+  /* Superficies secundarias que usan los componentes de shadcn */
+  --secondary: #1a1a2a;
+  --secondary-foreground: #eceaf5;
+  --accent: #1a1a2a;
+  --accent-foreground: #eceaf5;
+
+  /* Estados (reservados: aprobado, cerca del límite, bloqueado) */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #f87171;
+
+  /* Forma: 8 px (inputs y botones), 12 px (tarjetas), 16 px (modales) */
+  --radius: 8px;
+
+  /* Espaciado del MASTER; equivale a la escala de 4 px de Tailwind (1, 2, 4, 6, 8, 12, 16) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Sombra de la tarjeta de la bóveda */
+  --shadow-vault: 0 0 0 1px var(--border), 0 8px 24px -12px rgb(124 58 237 / 0.25);
+
+  /* Movimiento */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-iridescent-foreground: var(--iridescent-foreground);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 9999px;
+
+  --shadow-vault: var(--shadow-vault);
+  --ease-out-expo: var(--ease-out-expo);
+}
+
+/* Fondo tornasol para acentos puntuales (logo, hero). Nunca en fondos completos. */
+@utility bg-iridescent {
+  background-image: var(--iridescent);
+}
+
+/* Borde tornasol de 1 px sobre fondo oscuro (CTA principal y "Crear bóveda"). */
+@utility border-iridescent {
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--iridescent-fill, var(--card)), var(--iridescent-fill, var(--card))), var(--iridescent);
+  background-origin: border-box;
+  background-clip: padding-box, border-box !important;
+}
+
+/* Etiqueta del MASTER: 12/16, 500, mayúsculas, +0.08em */
+@utility text-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  html {
+    @apply font-sans antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}

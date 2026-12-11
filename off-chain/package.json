@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tx3 off-chain (Gift Card) for AgentVault",
+  "description": "Tx3 off-chain for AgentVault: an on-chain spending budget for an AI agent",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc"
@@ -13,6 +13,7 @@
     "@noble/curves": "^1.8.0",
     "@noble/hashes": "^1.8.0",
     "bech32": "^2.0.0",
+    "cborg": "^5.1.11",
     "tx3-sdk": "^0.15.0"
   },
   "devDependencies": {

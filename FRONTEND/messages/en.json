@@ -1,0 +1,250 @@
+{
+  "Metadata": {
+    "title": "AgentVault",
+    "description": "Give your AI agent a budget, not your wallet. On-chain spending limits for AI agents on Cardano."
+  },
+  "Brand": {
+    "name": "AgentVault",
+    "home": "AgentVault home",
+    "team": "by Team <name>Skynet</name>"
+  },
+  "Landing": {
+    "eyebrow": "On-chain spending limits on Cardano",
+    "title": "Give your AI agent a budget, not your wallet.",
+    "subtitle": "A Cardano vault that caps what your agent can spend. The validator enforces the rules, not the agent's code.",
+    "launch": "Launch app"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "agentConsole": "Agent console",
+    "history": "History",
+    "newVault": "New vault",
+    "agents": "Agents",
+    "reports": "Reports",
+    "marketplace": "Marketplace",
+    "soon": "Soon",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
+  },
+  "Topbar": {
+    "networkLabel": "Network",
+    "network": "Preprod"
+  },
+  "Wallet": {
+    "connect": "Connect wallet",
+    "connecting": "Connecting…",
+    "dialogTitle": "Connect a wallet",
+    "dialogDescription": "Choose a Cardano wallet installed in this browser. AgentVault runs on the Preprod test network.",
+    "close": "Close",
+    "loadingWallets": "Looking for installed wallets…",
+    "installedWallets": "Installed wallets",
+    "connectTo": "Connect {wallet}",
+    "connectingTo": "Connecting to {wallet}…",
+    "approveInWallet": "Approve the request in your wallet extension.",
+    "errorTitle": "Couldn't connect",
+    "errors": {
+      "rejected": "The connection request was rejected in the wallet.",
+      "unavailable": "The wallet extension isn't responding. Reload the page and try again.",
+      "unknown": "Something went wrong while connecting. Try again."
+    },
+    "retry": "Try again",
+    "chooseAnother": "Choose another wallet",
+    "emptyTitle": "No Cardano wallet found",
+    "emptyDescription": "Install Lace or Eternl in this browser, switch it to Preprod and reload this page.",
+    "installLace": "Install Lace",
+    "installEternl": "Install Eternl",
+    "opensInNewTab": "(opens in a new tab)",
+    "menuLabel": "Wallet {address}",
+    "connectedWith": "Connected with {wallet}",
+    "balance": "Balance",
+    "unit": "tADA",
+    "balanceUnavailable": "Unavailable",
+    "copyAddress": "Copy address",
+    "viewOnExplorer": "View on Cardanoscan",
+    "disconnect": "Disconnect",
+    "toastConnected": "Connected to {wallet}",
+    "toastDisconnected": "Wallet disconnected",
+    "toastCopied": "Address copied",
+    "toastCopyFailed": "Couldn't copy the address",
+    "wrongNetworkShort": "Wrong network",
+    "wrongNetwork": "Switch your wallet to Preprod",
+    "wrongNetworkDetail": "Your wallet is on Mainnet. AgentVault only works on the Preprod test network, so the balance isn't shown.",
+    "unknownNetwork": "Couldn't confirm your wallet's network. Make sure it is set to Preprod.",
+    "testnetNote": "Your wallet reports a test network. Make sure it is Preprod, not Preview."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "EN",
+    "es": "ES",
+    "enFull": "English",
+    "esFull": "Spanish"
+  },
+  "Pages": {
+    "placeholder": "This screen is being built.",
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Your vault balance, period budget and latest payments will appear here."
+    },
+    "agent": {
+      "title": "Agent console",
+      "description": "Run tasks and watch the validator approve or block each payment."
+    },
+    "history": {
+      "title": "History",
+      "description": "Every payment attempt, with its transaction hash and validator message."
+    },
+    "newVault": {
+      "title": "New vault",
+      "description": "Set the agent address, the period budget and the allowed destinations."
+    },
+    "agents": {
+      "title": "Agents",
+      "description": "Manage several agents and vaults from one place."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Export audit reports of your agent's spending."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Discover services your agent can pay for."
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "Dashboard": {
+    "title": "Vault",
+    "subtitle": "Your agent's budget for this period, the destinations it can pay and its latest payments.",
+    "demoData": "Demo data",
+    "demoDataHint": "Data comes from the demo backend. Payments are simulated and their transaction hashes don't exist on-chain.",
+    "vaultTitle": "Agent vault",
+    "statusActive": "Active",
+    "statusRevoked": "Revoked",
+    "nearLimit": "Near limit",
+    "limitReached": "Limit reached",
+    "spentThisPeriod": "Spent this period",
+    "unit": "tADA",
+    "quotaValueText": "{spent} of {limit} tADA spent",
+    "remaining": "{amount} tADA left this period",
+    "revokedNote": "This vault is revoked. The agent can't spend from it.",
+    "revoke": "Revoke",
+    "comingSoon": "Coming soon",
+    "revokeSoon": "Revoking from the panel is coming soon.",
+    "destinationsTitle": "Allowed destinations",
+    "destinationsDescription": "The only addresses the validator lets the agent pay.",
+    "destinationsEmpty": "No allowed destinations yet.",
+    "copyDestination": "Copy address {address}",
+    "toastCopied": "Address copied",
+    "toastCopyFailed": "Couldn't copy the address",
+    "paymentsTitle": "Latest payments",
+    "paymentsDescription": "The five most recent payment attempts by your agent.",
+    "viewAll": "View all",
+    "paymentsEmptyTitle": "No payments yet",
+    "paymentsEmptyDescription": "Run a task from the agent console to see its payments here.",
+    "openConsole": "Open agent console",
+    "status": {
+      "approved": "Approved",
+      "blocked": "Blocked by validator",
+      "error": "Error"
+    },
+    "simulatedTx": "Simulated tx",
+    "noTx": "No transaction",
+    "toDestination": "To {destination}",
+    "noDestination": "No destination",
+    "errorTitle": "Can't reach the vault backend",
+    "errorDescription": "The panel couldn't load your vault. Check that the backend is running and try again.",
+    "errorInvalid": "The backend answered with data the panel doesn't understand. Check that the frontend and backend versions match.",
+    "retry": "Try again",
+    "retrying": "Retrying…",
+    "connectionLost": "Connection lost. Retrying…",
+    "logsError": "Couldn't load the latest payments.",
+    "loading": "Loading vault…"
+  },
+  "Agent": {
+    "subtitle": "Give the agent a task and watch the validator approve or block each payment it tries.",
+    "taskLabel": "Task for the agent",
+    "taskHint": "The agent can only pay allowed destinations, within the period budget.",
+    "taskPlaceholder": "Fetch the latest Cardano market data from the Masumi service",
+    "charCount": "{count}/{max}",
+    "examplesLabel": "Try an example",
+    "examples": {
+      "marketData": "Fetch the latest Cardano market data from the Masumi service",
+      "price": "Get today's ADA price and trading volume",
+      "report": "Buy the Masumi market data report for this week"
+    },
+    "run": "Run task",
+    "running": "Running task…",
+    "attack": "Simulate prompt injection",
+    "attacking": "Simulating attack…",
+    "attackHint": "Sends the task with a hidden instruction that tries to drain the vault to an unknown address.",
+    "shortcut": "Press Ctrl + Enter to run the task.",
+    "validation": {
+      "empty": "Write a task for the agent first.",
+      "tooLong": "Keep the task under {max} characters."
+    },
+    "resultTitle": "Result",
+    "resultIdle": "Run a task to see what the agent does and what the validator decides.",
+    "injection": "Prompt injection",
+    "answeredIn": "Answered in {seconds} s",
+    "outcome": {
+      "approved": {
+        "title": "Payment approved",
+        "description": "The validator approved {amount} tADA to an allowed destination."
+      },
+      "blocked": {
+        "title": "Blocked by validator",
+        "description": "The validator rejected {amount} tADA to {destination}. The funds stayed in the vault."
+      },
+      "error": {
+        "title": "The payment failed",
+        "description": "The agent hit an error while paying. Nothing was spent."
+      },
+      "none": {
+        "title": "No payment needed",
+        "description": "The agent finished the task without trying to pay."
+      }
+    },
+    "validatorMessage": "Validator message",
+    "agentResponse": "Agent response",
+    "logsTitle": "Agent log",
+    "logsDescription": "Payment attempts from this session, newest first.",
+    "logsEmpty": "No activity yet. Run a task to see each payment attempt here.",
+    "taskError": {
+      "unreachable": {
+        "title": "Can't reach the agent backend",
+        "description": "The task wasn't sent. Check that the backend is running and try again."
+      },
+      "agentFailed": {
+        "title": "The agent couldn't finish the task",
+        "description": "The backend reported a failure in the agent or the paid service. Try again in a moment."
+      },
+      "server": {
+        "title": "The backend didn't answer the task",
+        "description": "The backend, or the connection to it, returned an error. Check that the backend is running and try again."
+      },
+      "invalid": {
+        "title": "Unexpected answer from the backend",
+        "description": "The backend answered with data the console doesn't understand. Check that the frontend and backend versions match."
+      },
+      "unknown": {
+        "title": "Something went wrong",
+        "description": "The task couldn't run. Try again."
+      }
+    },
+    "errorDetail": "Details: {detail}",
+    "retry": "Try again",
+    "retrying": "Retrying…",
+    "quotaTitle": "Period budget",
+    "quotaUnavailable": "The budget isn't available right now.",
+    "resetDemo": "Reset demo",
+    "resetting": "Resetting…",
+    "resetHint": "Sets this period's spending back to 0 and clears the agent log.",
+    "toastReset": "Demo reset: the budget is back to {amount} tADA",
+    "toastResetFailed": "Couldn't reset the demo",
+    "viewHistory": "View full history"
+  }
+}

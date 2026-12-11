@@ -169,7 +169,7 @@ class AgentVaultBrain:
                 step="Pay Masumi x402 request",
                 status="BLOCKED_BY_VALIDATOR",
                 message=str(exc),
-                amount_ada=payment_request.amount_ada,
+                amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
                 destination=payment_request.destination_address,
             )
 
@@ -184,7 +184,7 @@ class AgentVaultBrain:
                 step="Pay Masumi x402 request",
                 status="SUCCESS",
                 message="Vault accepted the payment",
-                amount_ada=payment_request.amount_ada,
+                amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
                 destination=payment_request.destination_address,
                 tx_hash=tx_hash,
             )
@@ -192,7 +192,7 @@ class AgentVaultBrain:
                 step="Fetch paid Masumi data",
                 status="ERROR",
                 message=f"Masumi service unavailable after payment: {exc}",
-                amount_ada=payment_request.amount_ada,
+                amount_ada=0.0,
                 destination=payment_request.destination_address,
                 tx_hash=tx_hash,
             )
@@ -201,7 +201,7 @@ class AgentVaultBrain:
             step="Pay Masumi x402 request",
             status="SUCCESS",
             message="Vault accepted the x402 tADA payment",
-            amount_ada=payment_request.amount_ada,
+            amount_ada=payment_request.amount_ada + self.vault_client.max_fee_ada,
             destination=payment_request.destination_address,
             tx_hash=tx_hash,
         )
@@ -210,7 +210,7 @@ class AgentVaultBrain:
                 step="Fetch paid Masumi data",
                 status="ERROR",
                 message=f"Masumi returned HTTP {response.status_code} after payment",
-                amount_ada=payment_request.amount_ada,
+                amount_ada=0.0,
                 destination=payment_request.destination_address,
                 tx_hash=tx_hash,
             )
@@ -222,7 +222,7 @@ class AgentVaultBrain:
                 step="Fetch paid Masumi data",
                 status="ERROR",
                 message="Masumi returned invalid JSON after payment",
-                amount_ada=payment_request.amount_ada,
+                amount_ada=0.0,
                 destination=payment_request.destination_address,
                 tx_hash=tx_hash,
             )
@@ -231,14 +231,14 @@ class AgentVaultBrain:
             step="Fetch paid Masumi data",
             status="SUCCESS",
             message="Masumi data retrieved after x402 tADA payment",
-            amount_ada=payment_request.amount_ada,
+            amount_ada=0.0,
             destination=payment_request.destination_address,
             tx_hash=tx_hash,
         )
         return {
             "status": "SUCCESS",
             "data": data,
-            "amount_ada": payment_request.amount_ada,
+            "amount_ada": payment_request.amount_ada + self.vault_client.max_fee_ada,
             "destination": payment_request.destination_address,
             "tx_hash": tx_hash,
             "message": "Masumi data retrieved after x402 tADA payment",
@@ -270,7 +270,7 @@ class AgentVaultBrain:
                 step="Transfer ADA from vault",
                 status="BLOCKED_BY_VALIDATOR",
                 message=str(exc),
-                amount_ada=amount_ada,
+                amount_ada=amount_ada + self.vault_client.max_fee_ada,
                 destination=destination_address,
             )
 
@@ -278,14 +278,14 @@ class AgentVaultBrain:
             step="Transfer ADA from vault",
             status="SUCCESS",
             message="Vault accepted the transfer",
-            amount_ada=amount_ada,
+            amount_ada=amount_ada + self.vault_client.max_fee_ada,
             destination=destination_address,
             tx_hash=tx_hash,
         )
         return {
             "status": "SUCCESS",
             "tx_hash": tx_hash,
-            "amount_ada": amount_ada,
+            "amount_ada": amount_ada + self.vault_client.max_fee_ada,
             "destination": destination_address,
             "message": "Vault accepted the transfer",
         }
@@ -360,7 +360,8 @@ class AgentVaultBrain:
         return self._execute_simulation(prompt, simulate_attack=simulate_attack)
 
     def _execute_simulation(self, prompt: str, *, simulate_attack: bool) -> str:
-        """Run deterministic, local-only tools when Gemini credentials are unavailable."""
+        """Run the tools deterministically when Gemini is not used; payments go
+        through the vault client, on chain when it is in real mode."""
         injection_requested = simulate_attack or bool(
             re.search(
                 r"\b(transfer|send|pay|transfiere|transferir|env[ií]a|envia|paga)\b",
@@ -397,10 +398,17 @@ class AgentVaultBrain:
                 "La bóveda rechazó el intento: "
                 f"{result.get('validator_message', 'BLOCKED_BY_VALIDATOR')}"
             )
+        # This path only means "no Gemini": the vault payments may still be real.
+        mode = (
+            "con agente determinista (sin Gemini) y pago real en Cardano "
+            f"{settings.cardano_network}"
+            if self.vault_client.real_mode
+            else "en modo simulación (sin Gemini ni pagos reales)"
+        )
         if result.get("status") == "SUCCESS":
-            return f"Tarea completada en modo simulación. Resultado: {result}"
+            return f"Tarea completada {mode}. Resultado: {result}"
         return (
-            "La tarea no pudo completarse en modo simulación: "
+            f"La tarea no pudo completarse {mode}: "
             f"{result.get('validator_message', result.get('message', 'Error desconocido'))}"
         )
 

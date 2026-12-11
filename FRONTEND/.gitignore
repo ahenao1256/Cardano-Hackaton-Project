@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Salidas de Next
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Variables de entorno (solo se versiona .env.example)
+.env
+.env*.local
+.env.*
+!.env.example
+
+# Registros y sistema
+npm-debug.log*
+.DS_Store
+*.pem
+.vercel
+
+# Archivos generados por herramientas que no deben versionarse aquí
+AGENTS.md
+CLAUDE.md
