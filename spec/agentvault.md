@@ -121,6 +121,19 @@ with a TRP that measures the script's execution units (the local devnet).
 | `update_rules` | Owner  | vault, owner gas           | vault (same value, new rules), owner change | —       |
 | `revoke`       | Owner  | vault                      | owner (everything)                       | −1 NFT (`Close`) |
 
+Every transaction takes its collateral from its signer: one UTxO of at least
+5 ADA (the ledger requires collateral >= 150% of the fee, and 5 ADA covers fees
+up to ~3.3 ADA). On preprod the TRP picked a collateral UTxO apart from the
+inputs it spends, so the owner and the agent each need such a UTxO besides the
+funds they move. There is no collateral return: the 5 ADA would only be lost by
+a transaction submitted as phase-2 invalid, and nodes reject a failing script
+before that (that is how the attacks above are refused).
+
+`deposit` and `update_rules` ask the owner for 2 ADA more than they spend
+(`deposit + fees + 2 ADA`, `fees + 2 ADA`), so the owner's change output never
+falls below the ledger's minimum UTxO: with just `fees`, the TRP picked a
+2.17 ADA UTxO on preprod and the 0.34 ADA change was rejected.
+
 `agent_pay` takes `period_end` and `spent_before` from the caller (computed
 from the datum and the tip's ledger time); the validator recomputes and checks
 both, so a wrong value only makes the transaction fail.

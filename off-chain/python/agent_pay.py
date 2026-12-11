@@ -6,9 +6,12 @@ confirm, and the validator rejects a payee outside the allow-list and an
 over-budget payment.
 
 Setup (from off-chain/):
-    just build                                   # blueprint/plutus.json
-    trix codegen --plugin python-client --no-save
+    just -f ../on-chain/Justfile build           # blueprint/plutus.json (aiken v1.1.24)
     pip install -r python/requirements.txt
+
+The typed client `python/agent_vault/` is generated from agent_vault.tx3 by
+`trix codegen --plugin python-client` and committed, so no tx3 toolchain is
+needed to use it; after changing the .tx3, refresh it with `just python-client`.
 
     python python/agent_pay.py state <token_hex>
     python python/agent_pay.py pay   <token_hex> <to_address> <lovelace>
@@ -26,7 +29,7 @@ Environment:
     AGENT_PRIVATE_KEY         raw ed25519 key, hex
     BLUEPRINT                 blueprint/plutus.json (default: the repo's)
     TX3_PY_CLIENT             folder holding the generated `agent_vault` package
-                              (default: off-chain/.tx3/codegen/python-client)
+                              (default: this folder, off-chain/python)
     AGENT_PAY_TIMING=1        print how long submit and confirmation took
 
 Mirrors `pay` in off-chain/src/cli.ts: reads the vault datum and the tip,
@@ -47,7 +50,7 @@ import cbor2
 import httpx
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, os.environ.get("TX3_PY_CLIENT", str(HERE.parent / ".tx3" / "codegen" / "python-client")))
+sys.path.insert(0, os.environ.get("TX3_PY_CLIENT", str(HERE)))
 from agent_vault import AgentPayParams, Client, Profile  # noqa: E402  (generated)
 from tx3_sdk import CardanoSigner, ClientOptions, Ed25519Signer, Party, PollConfig  # noqa: E402
 
