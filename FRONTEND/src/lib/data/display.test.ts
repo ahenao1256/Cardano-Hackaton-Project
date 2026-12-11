@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { displayDestination, latestLogs, shortenHash } from "./display";
+import { PREPROD_EXPLORER_TX } from "../chain/types";
+import { displayDestination, latestLogs, shortenHash, txExplorerUrl } from "./display";
 import { PAYMENT_STATUS, type AgentLog } from "./types";
 
 describe("displayDestination", () => {
@@ -40,5 +41,24 @@ describe("latestLogs", () => {
   it("toma los primeros 5 (el origen ya entrega el más reciente primero)", () => {
     const logs = ["a", "b", "c", "d", "e", "f"].map(log);
     expect(latestLogs(logs).map((l) => l.id)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+});
+
+describe("txExplorerUrl", () => {
+  const REAL_HASH = "9f2c1e7d0a4b3c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5";
+
+  it("enlaza un hash real a Cardanoscan preprod", () => {
+    expect(txExplorerUrl({ txHash: REAL_HASH, simulated: false })).toBe(
+      `https://preprod.cardanoscan.io/transaction/${REAL_HASH}`,
+    );
+    expect(PREPROD_EXPLORER_TX).toBe("https://preprod.cardanoscan.io/transaction/");
+  });
+
+  it("no enlaza un hash simulado", () => {
+    expect(txExplorerUrl({ txHash: REAL_HASH, simulated: true })).toBeNull();
+  });
+
+  it("no enlaza cuando no hay hash", () => {
+    expect(txExplorerUrl({ txHash: null, simulated: false })).toBeNull();
   });
 });

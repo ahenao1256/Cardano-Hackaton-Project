@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import {
+  BACKEND_EXECUTION_MODE,
   BACKEND_LOG_STATUS,
   agentLogsSchema,
   agentTaskResponseSchema,
@@ -7,13 +8,15 @@ import {
   errorBodySchema,
   vaultRulesStateSchema,
   type AgentExecutionLog,
+  type BackendExecutionMode,
   type VaultRulesState,
 } from "../api/schemas";
 import { DATA_ERROR, DataSourceError } from "./errors";
+import { EXECUTION_MODE, isSimulatedTxHash, type ReportedExecutionMode } from "./execution-mode";
 import type { VaultDataSource } from "./source";
 import { PAYMENT_STATUS, type AgentLog, type PaymentStatus, type Vault } from "./types";
 
-type BackendMockOptions = {
+type BackendSourceOptions = {
   /** Base del backend, p. ej. "/api/backend" (proxy de Next) o "http://localhost:8000". */
   baseUrl: string;
   fetchImpl?: typeof fetch;
@@ -25,13 +28,23 @@ const STATUS_MAP: Record<AgentExecutionLog["status"], PaymentStatus> = {
   [BACKEND_LOG_STATUS.error]: PAYMENT_STATUS.error,
 };
 
+const REPORTED_MODE_MAP: Record<BackendExecutionMode, ReportedExecutionMode> = {
+  [BACKEND_EXECUTION_MODE.onchain]: EXECUTION_MODE.live,
+  [BACKEND_EXECUTION_MODE.simulation]: EXECUTION_MODE.simulation,
+};
+
 function toVault(state: VaultRulesState): Vault {
-  return {
+  const vault: Vault = {
     periodLimit: state.period_limit_ada,
     spentInPeriod: state.spent_in_period_ada,
     allowedDestinations: state.whitelisted_destinations,
     isRevoked: state.is_revoked,
   };
+  // Campo opcional: los backends que aún no lo exponen dejan el modo a la inferencia por logs.
+  if (state.execution_mode !== undefined) {
+    vault.executionMode = REPORTED_MODE_MAP[state.execution_mode];
+  }
+  return vault;
 }
 
 function toAgentLog(log: AgentExecutionLog): AgentLog {
@@ -44,8 +57,8 @@ function toAgentLog(log: AgentExecutionLog): AgentLog {
     txHash: log.tx_hash,
     validatorMessage: log.validator_message,
     timestamp: log.timestamp,
-    // El backend simula los pagos: sus tx_hash no existen en preprod.
-    simulated: true,
+    // En modo real el backend devuelve el hash de preprod; en simulación, uno inventado.
+    simulated: log.tx_hash !== null && isSimulatedTxHash(log.tx_hash),
   };
 }
 
@@ -53,16 +66,19 @@ function notImplemented(operation: string): Promise<never> {
   return Promise.reject(
     new DataSourceError(
       DATA_ERROR.notImplemented,
-      `${operation} is not available in the backend mock yet`,
+      `${operation} is not available in the backend source yet`,
     ),
   );
 }
 
-/** Adaptador HTTP al backend FastAPI (Fase 1: todo simulado en el servidor). */
-export function createBackendMockSource({
+/**
+ * Adaptador HTTP al backend FastAPI. El backend decide si los pagos son reales en preprod
+ * (USE_ONCHAIN_TX3=True) o simulados; este adaptador solo traduce sus respuestas.
+ */
+export function createBackendSource({
   baseUrl,
   fetchImpl = fetch,
-}: BackendMockOptions): VaultDataSource {
+}: BackendSourceOptions): VaultDataSource {
   const base = baseUrl.replace(/\/+$/, "");
 
   async function request<S extends z.ZodType>(
