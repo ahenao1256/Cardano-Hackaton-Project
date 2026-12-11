@@ -23,6 +23,17 @@ export function periodToMs(unit: PeriodUnit): number {
   return PERIOD_MS[unit];
 }
 
+/** Unidad que corresponde exactamente a un periodo en ms; null si es otra duración. */
+export function periodUnitOf(periodMs: number): PeriodUnit | null {
+  const units = Object.values(PERIOD_UNIT);
+  return units.find((unit) => PERIOD_MS[unit] === periodMs) ?? null;
+}
+
+/** Horas de un periodo, para mostrar las duraciones que no son hora, día ni semana. */
+export function periodHours(periodMs: number): number {
+  return Math.round((periodMs / HOUR_MS) * 100) / 100;
+}
+
 /** Comisión máxima por defecto en preprod (spec §3: un pago cuesta ~1,83 tADA allí). */
 export const DEFAULT_MAX_FEE_ADA = 2;
 /** Colateral que la wallet del dueño necesita aparte del depósito (spec §4). */

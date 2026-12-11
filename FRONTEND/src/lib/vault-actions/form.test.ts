@@ -11,7 +11,9 @@ import {
   adaToLovelace,
   isTestnetAddress,
   parseAdaAmount,
+  periodHours,
   periodToMs,
+  periodUnitOf,
   validateAmount,
   validateCreateVault,
   type CreateVaultFormValues,
@@ -59,6 +61,14 @@ describe("conversión de unidades", () => {
     expect(periodToMs(PERIOD_UNIT.hour)).toBe(3_600_000);
     expect(periodToMs(PERIOD_UNIT.day)).toBe(86_400_000);
     expect(periodToMs(PERIOD_UNIT.week)).toBe(604_800_000);
+  });
+
+  it("reconoce la unidad de un periodo leído de la cadena", () => {
+    expect(periodUnitOf(86_400_000)).toBe(PERIOD_UNIT.day);
+    expect(periodUnitOf(3_600_000)).toBe(PERIOD_UNIT.hour);
+    expect(periodUnitOf(2 * 86_400_000)).toBeNull();
+    expect(periodHours(2 * 86_400_000)).toBe(48);
+    expect(periodHours(5_400_000)).toBe(1.5);
   });
 
   it("lee montos con punto o coma y hasta 6 decimales", () => {

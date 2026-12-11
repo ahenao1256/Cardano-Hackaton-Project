@@ -6,10 +6,11 @@ import { PREPROD_EXPLORER_TX, type OnChainVault, type TxResult, type VaultAction
 
 const STUB_DELAY_MS = 1_200;
 const STUB_TX_HASH = "0".repeat(64);
+const STUB_TOKEN_NAME = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
 
 const EXAMPLE_VAULTS: OnChainVault[] = [
   {
-    tokenName: "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    tokenName: STUB_TOKEN_NAME,
     balance: 48.5,
     ownerKeyHash: "11".repeat(28),
     agentKeyHash: "22".repeat(28),
@@ -35,7 +36,7 @@ export function useVaultActions(): VaultActions {
     isLoadingVaults: false,
     createVault: async () => {
       await wait();
-      return { ...stubTx(), tokenName: EXAMPLE_VAULTS[0].tokenName };
+      return { ...stubTx(), tokenName: STUB_TOKEN_NAME };
     },
     deposit: async () => {
       await wait();
