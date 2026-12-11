@@ -1,11 +1,13 @@
-// Lecturas de cadena con Koios (preprod). Koios es público y acepta peticiones del navegador
-// (CORS abierto), así que no hace falta llave ni proxy. Se usa para listar las bóvedas del
-// dueño, elegir la UTxO semilla al crear y confirmar que una tx ya entró en un bloque.
+// Lecturas de cadena con Koios (preprod, API pública sin llave). Se usa para listar las bóvedas
+// del dueño, elegir la UTxO semilla al crear y confirmar que una tx ya entró en un bloque.
+// Koios no manda Access-Control-Allow-Origin a otros orígenes, así que el navegador pasa por
+// el rewrite `/api/koios/*` de next.config.ts (destino: KOIOS_URL o preprod.koios.rest).
 
 import type { OnChainVault } from "./types";
 import { decodeVaultDatum } from "./datum";
 
-export const KOIOS_PREPROD_URL = "https://preprod.koios.rest/api/v1";
+/** Ruta del rewrite de Next hacia Koios (mismo origen). */
+export const KOIOS_PROXY_PATH = "/api/koios";
 const LOVELACE_PER_ADA = 1_000_000;
 
 /** Forma mínima de una UTxO de `POST /address_utxos` con `_extended: true`. */
@@ -19,13 +21,8 @@ export interface KoiosUtxo {
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-function koiosUrl(): string {
-  const fromEnv = process.env.NEXT_PUBLIC_KOIOS_URL;
-  return (fromEnv && fromEnv.trim() !== "" ? fromEnv : KOIOS_PREPROD_URL).replace(/\/+$/, "");
-}
-
 async function postJson(path: string, body: unknown, fetchImpl: FetchLike): Promise<unknown> {
-  const response = await fetchImpl(`${koiosUrl()}${path}`, {
+  const response = await fetchImpl(`${KOIOS_PROXY_PATH}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(body),
