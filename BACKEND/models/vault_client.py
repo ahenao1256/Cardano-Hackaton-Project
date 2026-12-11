@@ -112,6 +112,10 @@ def _decode_allowed_address(value: Any, network: Network) -> str:
     )
 
 
+def _normalize_address(address: str) -> str:
+    return str(Address.decode(address.strip()))
+
+
 class AgentVaultClient:
     def __init__(self, initial_state: VaultRulesState):
         self._state = initial_state.model_copy(deep=True)
@@ -256,10 +260,10 @@ class AgentVaultClient:
             raise ValidatorRejectionError(
                 "ScriptFailure: Period spending limit exceeded"
             )
-        if vault.allowed and request.destination_address not in vault.allowed:
-            raise ValidatorRejectionError(
-                "ScriptFailure: Destination not in whitelist"
-            )
+        destination_address = _normalize_address(request.destination_address)
+        request = request.model_copy(
+            update={"destination_address": destination_address}
+        )
 
         try:
             env, script_hash = self._tx3.script_env()
@@ -478,5 +482,12 @@ class AgentVaultClient:
 
     @staticmethod
     def _script_failure_message(exc: Exception) -> str:
-        message = getattr(exc, "message", None) or str(exc)
-        return f"On-chain validator rejected payment: {message}"
+        code = getattr(exc, "code", None)
+        if code is not None:
+            message = getattr(exc, "message", None) or str(exc)
+            data = getattr(exc, "data", None)
+            return (
+                f"TRP JSON-RPC {type(exc).__name__}: code={code}, "
+                f"message={message!r}, data={data!r}"
+            )
+        return str(exc)
