@@ -392,5 +392,81 @@
       "network": "Couldn't reach the Cardano network. Check your connection and try again.",
       "unknown": "Something went wrong with the transaction. Try again."
     }
+  },
+  "History": {
+    "title": "History",
+    "subtitle": "Every payment attempt the agent made from the demo vault, with its transaction hash and the validator's verdict.",
+    "filtersLabel": "Filter the history",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Destination address or tx hash",
+    "statusLabel": "Status",
+    "statusFilter": {
+      "all": "All",
+      "approved": "Approved",
+      "blocked": "Blocked",
+      "error": "Error"
+    },
+    "rangeLabel": "Date",
+    "range": {
+      "today": "Today",
+      "last7Days": "Last 7 days",
+      "all": "All time"
+    },
+    "clearFilters": "Clear filters",
+    "results": "Showing {shown} of {total, plural, one {# payment} other {# payments}}",
+    "caption": "Agent payment attempts, newest first",
+    "columns": {
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "destination": "Destination",
+      "tx": "Tx hash",
+      "message": "Validator message"
+    },
+    "noMessage": "—",
+    "emptyTitle": "No payments yet",
+    "emptyDescription": "When the agent runs a task, every payment attempt shows up here, approved or blocked.",
+    "openConsole": "Open the agent console",
+    "noMatchTitle": "Nothing matches these filters",
+    "noMatchDescription": "Try another status, a wider date range or a different search.",
+    "errorTitle": "We can't reach the backend",
+    "errorDescription": "The history comes from the agent backend and it isn't answering. It may be waking up: try again in a few seconds.",
+    "errorInvalid": "The backend answered with data we couldn't read. Try again in a few seconds.",
+    "retry": "Try again",
+    "retrying": "Retrying…",
+    "connectionLost": "Connection lost: showing the last history we received.",
+    "loading": "Loading the history…"
+  },
+  "ComingSoon": {
+    "badge": "Coming soon",
+    "backToDashboard": "Back to dashboard",
+    "openConsole": "Open agent console",
+    "agents": {
+      "title": "Agents and vaults",
+      "description": "Run several AI agents, each with its own vault, limits and allowed destinations. Watch every budget from one screen and revoke any agent in one click.",
+      "features": {
+        "one": "One vault per agent, with its own spending cap and period",
+        "two": "Side-by-side view of every agent's quota and status",
+        "three": "Revoke a single agent without touching the others"
+      }
+    },
+    "reports": {
+      "title": "Audit reports",
+      "description": "Turn the on-chain trail of your agents into audit-ready reports. Every payment links to its transaction, and you can export the period as CSV or PDF.",
+      "features": {
+        "one": "Spending per period, per agent and per destination",
+        "two": "Blocked attempts with the validator's reason",
+        "three": "Export to CSV or PDF, with links to Cardanoscan"
+      }
+    },
+    "marketplace": {
+      "title": "Service marketplace",
+      "description": "Discover Masumi services your agent can hire and pay for on its own through x402. Each payment still goes through your vault's rules.",
+      "features": {
+        "one": "A catalog of Masumi agent services with clear prices in tADA",
+        "two": "Pay-per-call through x402, straight from the vault",
+        "three": "Add a service to the allowed destinations in one step"
+      }
+    }
   }
 }

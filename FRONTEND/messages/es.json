@@ -392,5 +392,81 @@
       "network": "No se pudo contactar la red de Cardano. Revisa tu conexión y vuelve a intentarlo.",
       "unknown": "Algo salió mal con la transacción. Vuelve a intentarlo."
     }
+  },
+  "History": {
+    "title": "Historial",
+    "subtitle": "Cada intento de pago del agente desde la bóveda demo, con su hash de transacción y el veredicto del validador.",
+    "filtersLabel": "Filtrar el historial",
+    "searchLabel": "Buscar",
+    "searchPlaceholder": "Address de destino o hash de la tx",
+    "statusLabel": "Estado",
+    "statusFilter": {
+      "all": "Todos",
+      "approved": "Aprobados",
+      "blocked": "Bloqueados",
+      "error": "Con error"
+    },
+    "rangeLabel": "Fecha",
+    "range": {
+      "today": "Hoy",
+      "last7Days": "Últimos 7 días",
+      "all": "Todo"
+    },
+    "clearFilters": "Limpiar filtros",
+    "results": "Mostrando {shown} de {total, plural, one {# pago} other {# pagos}}",
+    "caption": "Intentos de pago del agente, del más reciente al más antiguo",
+    "columns": {
+      "date": "Fecha",
+      "status": "Estado",
+      "amount": "Monto",
+      "destination": "Destino",
+      "tx": "Hash de la tx",
+      "message": "Mensaje del validador"
+    },
+    "noMessage": "—",
+    "emptyTitle": "Todavía no hay pagos",
+    "emptyDescription": "Cuando el agente ejecute una tarea, cada intento de pago aparecerá aquí, aprobado o bloqueado.",
+    "openConsole": "Abrir la consola del agente",
+    "noMatchTitle": "Nada coincide con estos filtros",
+    "noMatchDescription": "Prueba otro estado, un rango de fechas más amplio u otra búsqueda.",
+    "errorTitle": "No logramos conectar con el backend",
+    "errorDescription": "El historial viene del backend del agente y no está respondiendo. Puede estar despertando: intenta de nuevo en unos segundos.",
+    "errorInvalid": "El backend respondió con datos que no pudimos leer. Intenta de nuevo en unos segundos.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "connectionLost": "Se perdió la conexión: mostramos el último historial que recibimos.",
+    "loading": "Cargando el historial…"
+  },
+  "ComingSoon": {
+    "badge": "Muy pronto",
+    "backToDashboard": "Volver al panel",
+    "openConsole": "Abrir la consola del agente",
+    "agents": {
+      "title": "Agentes y bóvedas",
+      "description": "Opera varios agentes de IA, cada uno con su propia bóveda, sus topes y sus destinos permitidos. Sigue todos los presupuestos desde una sola pantalla y revoca cualquier agente con un clic.",
+      "features": {
+        "one": "Una bóveda por agente, con su propio tope y periodo",
+        "two": "El cupo y el estado de cada agente, lado a lado",
+        "three": "Revoca un solo agente sin tocar a los demás"
+      }
+    },
+    "reports": {
+      "title": "Reportes de auditoría",
+      "description": "Convierte el rastro on-chain de tus agentes en reportes listos para auditoría. Cada pago enlaza a su transacción y puedes exportar el periodo en CSV o PDF.",
+      "features": {
+        "one": "Gasto por periodo, por agente y por destino",
+        "two": "Los intentos bloqueados, con la razón del validador",
+        "three": "Exportación a CSV o PDF, con enlaces a Cardanoscan"
+      }
+    },
+    "marketplace": {
+      "title": "Marketplace de servicios",
+      "description": "Descubre servicios de Masumi que tu agente puede contratar y pagar por su cuenta mediante x402. Cada pago sigue pasando por las reglas de tu bóveda.",
+      "features": {
+        "one": "Un catálogo de servicios de agentes Masumi con precios claros en tADA",
+        "two": "Pago por uso con x402, directo desde la bóveda",
+        "three": "Agrega un servicio a los destinos permitidos en un paso"
+      }
+    }
   }
 }
