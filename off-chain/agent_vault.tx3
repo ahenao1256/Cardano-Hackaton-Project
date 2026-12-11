@@ -17,6 +17,10 @@
 // vault is told apart by its NFT (asset name = first 31 bytes of the seed's
 // tx id + the seed's output index, one byte).
 //
+// Collateral: every script tx takes one UTxO of at least 5 ADA from its signer.
+// The ledger wants collateral >= 150% of the fee, and Demeter's TRP charges
+// ~1.83 ADA, so asking for just `fees` let it pick a UTxO that is too small.
+//
 // Datum / redeemer CBOR layout (must match the Aiken blueprint):
 //   VaultDatum  = Constr 0 [owner, agent, allowed: List<Address>, period_ms,
 //                           max_spend, max_fee, period_end, spent]
@@ -169,7 +173,7 @@ tx create_vault(
 
     collateral {
         from: Owner,
-        min_amount: fees,
+        min_amount: Ada(5000000),
     }
 
     signers {
@@ -194,9 +198,10 @@ tx deposit(
         redeemer: VaultAction::Deposit {},
     }
 
+    // +2 ADA so the owner's change is never below the ledger's min UTxO.
     input funding {
         from: Owner,
-        min_amount: Ada(amount) + fees,
+        min_amount: Ada(amount) + fees + Ada(2000000),
     }
 
     output {
@@ -221,7 +226,7 @@ tx deposit(
 
     collateral {
         from: Owner,
-        min_amount: fees,
+        min_amount: Ada(5000000),
     }
 
     signers {
@@ -287,7 +292,7 @@ tx agent_pay(
 
     collateral {
         from: Agent,
-        min_amount: fees,
+        min_amount: Ada(5000000),
     }
 
     signers {
@@ -317,9 +322,11 @@ tx update_rules(
         redeemer: VaultAction::Update {},
     }
 
+    // +2 ADA: with just `fees` the TRP picked a 2.17 ADA UTxO on preprod and
+    // the 0.34 ADA change failed the ledger's min UTxO check.
     input gas {
         from: Owner,
-        min_amount: fees,
+        min_amount: fees + Ada(2000000),
     }
 
     output {
@@ -344,7 +351,7 @@ tx update_rules(
 
     collateral {
         from: Owner,
-        min_amount: fees,
+        min_amount: Ada(5000000),
     }
 
     signers {
@@ -381,7 +388,7 @@ tx revoke(
 
     collateral {
         from: Owner,
-        min_amount: fees,
+        min_amount: Ada(5000000),
     }
 
     signers {
