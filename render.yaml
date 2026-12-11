@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: agentvault-backend
+    runtime: python
+    buildCommand: pip install -r BACKEND/requirements.txt -r off-chain/python/requirements.txt
+    startCommand: uvicorn BACKEND.main:app --host 0.0.0.0 --port $PORT

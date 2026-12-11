@@ -7,3 +7,4 @@ cbor2<6
 httpx
 python-dotenv
 google-genai
+tx3-sdk==0.15.0

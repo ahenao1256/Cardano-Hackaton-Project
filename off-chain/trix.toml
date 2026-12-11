@@ -1,13 +1,13 @@
 [protocol]
-name = "giftcard"
+name = "agent_vault"
 version = "0.1.0"
-description = "Gift Card off-chain (Tx3): mint + lock a gift-card token, then redeem to release the locked lovelace."
-main = "giftcard.tx3"
+description = "AgentVault off-chain (Tx3): an on-chain spending budget for an AI agent - create, deposit, agent_pay, update_rules, revoke."
+main = "agent_vault.tx3"
 
 [ledger]
 family = "cardano"
 
 # Generate a typed TypeScript client from the .tx3 protocol. Output lands under
-# .tx3/codegen/ts-client/giftcard/ (gitignored); regenerate with `just build`.
+# .tx3/codegen/ts-client/agent_vault/ (gitignored); regenerate with `just build`.
 [[codegen]]
 plugin = "ts-client"

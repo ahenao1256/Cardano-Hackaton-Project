@@ -1,13 +1,17 @@
-# Off-chain component (Tx3) — Gift Card
+# Off-chain component (Tx3) — AgentVault
 # Part of AgentVault.
 #
-# Tx3 describes transactions in `giftcard.tx3`; `trix` compiles them and
+# Tx3 describes transactions in `agent_vault.tx3`; `trix` compiles them and
 # generates a typed TypeScript client, and the `tx3-sdk` runtime resolves/signs/
 # submits them against a TRP endpoint (Dolos/Demeter).
 #
 # Requires the tx3 toolchain (`trix`, `dolos`) on PATH or under ~/.tx3 — install
 # with `tx3up` (see `cardano-init doctor`). `build`/`test` also read the on-chain
 # `../blueprint/plutus.json`, so build the on-chain component first.
+
+# The CLI recipes read keys and endpoints from .env.local (gitignored).
+set dotenv-load
+set dotenv-filename := ".env.local"
 
 # Install node deps only when needed (node_modules missing, or package.json newer).
 # `--loglevel=error` hides warnings to remove noise
@@ -20,6 +24,15 @@ build: _install
     @trix build
     @trix codegen --plugin ts-client
 
+# Regenerate the typed Python client committed in python/agent_vault/ (used by
+# python/agent_pay.py and the backend). Run it after changing agent_vault.tx3.
+# trix's generated README is left out of the repo on purpose.
+python-client:
+    @trix build
+    @trix codegen --plugin python-client --no-save
+    @mkdir -p python/agent_vault
+    @cp .tx3/codegen/python-client/agent_vault/__init__.py .tx3/codegen/python-client/agent_vault/requirements.txt python/agent_vault/
+
 # End-to-end tests: each test boots its own throwaway Dolos devnet (via the
 # harness in devnet/utils.ts) and drives the generated client. Needs the `dolos`
 # binary (from tx3up, or set DOLOS_BIN) and ../blueprint/plutus.json.
@@ -28,21 +41,37 @@ test: _install
     @npx vitest run
 
 # Start a local, self-hosted Dolos devnet (serves TRP on http://localhost:8164)
-# for interactive create/redeem. Long-running — Ctrl-C to stop. Tx3 self-hosts
+# for interactive use of the CLI recipes below. Long-running — Ctrl-C to stop. Tx3 self-hosts
 # its devnet, so it doesn't use the project's INDEXER_URL / Yaci.
 dev: _install
     trix devnet
 
-# Create a gift card: mint a token named <token> and lock <lovelace> at the
-# redeem address. Resolves/submits against TRP_URL (see .env.example); prints the
-# redeem address to pass to `just redeem`.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Print the agent_vault script hash and the vault address (needs `just build`).
+info: _install
+    npx tsx src/cli.ts info
 
-# Redeem the gift card locked at <locked> (a `txHash#index`, printed by `create`):
-# burn the token and release the locked lovelace.
-redeem locked: _install
-    npx tsx src/cli.ts redeem {{locked}}
+# Create a vault (amounts in lovelace; `allowed` is a comma-separated list of
+# addresses). Keys and endpoints come from .env.local (see .env.example).
+# Prints the vault token the other recipes take.
+create agent_key allowed max_spend deposit: _install
+    npx tsx src/cli.ts create {{agent_key}} {{allowed}} {{max_spend}} {{deposit}}
+
+# Show a vault's datum and balance.
+state token: _install
+    npx tsx src/cli.ts state {{token}}
+
+# The agent pays <lovelace> to <to> from the vault.
+pay token to lovelace: _install
+    npx tsx src/cli.ts pay {{token}} {{to}} {{lovelace}}
+
+# The owner rotates the agent key / changes the rules (`allowed` as in create;
+# omitted limits keep their current value).
+update token agent_key allowed: _install
+    npx tsx src/cli.ts update {{token}} {{agent_key}} {{allowed}}
+
+# The owner closes the vault and takes the funds back.
+revoke token: _install
+    npx tsx src/cli.ts revoke {{token}}
 
 clean:
     @rm -rf node_modules .tx3

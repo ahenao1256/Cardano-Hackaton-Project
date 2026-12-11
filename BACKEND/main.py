@@ -11,14 +11,21 @@ if project_root not in sys.path:
 
 from BACKEND.routes.agent_routes import router as agent_router
 from BACKEND.routes.mock_masumi_routes import router as mock_masumi_router
+from BACKEND.routes.trp_routes import router as trp_router
 from BACKEND.routes.wallet_routes import router as wallet_router
+from BACKEND.settings import settings
 
 
 app = FastAPI(title="AgentVault Backend")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        origin.strip()
+        for origin in settings.frontend_origins.split(",")
+        if origin.strip()
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,6 +34,7 @@ app.add_middleware(
 app.include_router(wallet_router, prefix="/api")
 app.include_router(agent_router, prefix="/api")
 app.include_router(mock_masumi_router, prefix="/api")
+app.include_router(trp_router, prefix="/api")
 
 
 @app.get("/health")
