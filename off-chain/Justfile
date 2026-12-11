@@ -33,6 +33,15 @@ python-client:
     @mkdir -p python/agent_vault
     @cp .tx3/codegen/python-client/agent_vault/__init__.py .tx3/codegen/python-client/agent_vault/requirements.txt python/agent_vault/
 
+# Regenerate the typed TypeScript client committed in ts-client/agent_vault/
+# (for consumers without trix, e.g. the frontend). The CLI and tests keep using
+# the copy `build` generates under .tx3/. Run it after changing agent_vault.tx3.
+ts-client:
+    @trix build
+    @trix codegen --plugin ts-client
+    @mkdir -p ts-client/agent_vault
+    @cp .tx3/codegen/ts-client/agent_vault/protocol.ts ts-client/agent_vault/
+
 # End-to-end tests: each test boots its own throwaway Dolos devnet (via the
 # harness in devnet/utils.ts) and drives the generated client. Needs the `dolos`
 # binary (from tx3up, or set DOLOS_BIN) and ../blueprint/plutus.json.
