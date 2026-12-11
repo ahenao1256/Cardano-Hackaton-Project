@@ -118,6 +118,11 @@ describe("classifyTaskError", () => {
     expect(classifyTaskError(error)).toEqual({ kind: TASK_ERROR.agentFailed, detail: "Masumi down" });
   });
 
+  it("distingue el 429 del tope de la demo", () => {
+    const error = new DataSourceError(DATA_ERROR.http, "429", { status: 429, detail: "Demo limit reached" });
+    expect(classifyTaskError(error)).toEqual({ kind: TASK_ERROR.rateLimited, detail: "Demo limit reached" });
+  });
+
   it("trata otros códigos HTTP como error del servidor", () => {
     const error = new DataSourceError(DATA_ERROR.http, "500", { status: 500 });
     expect(classifyTaskError(error)).toEqual({ kind: TASK_ERROR.server, detail: null });
