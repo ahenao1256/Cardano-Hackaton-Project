@@ -380,7 +380,7 @@
       "tooManyDestinations": "Hasta {max} direcciones.",
       "invalidAmount": "Escribe un monto en tADA, con hasta 6 decimales.",
       "notPositive": "El monto debe ser mayor que 0.",
-      "limitBelowFee": "El tope debe ser al menos la comisión máxima: a cada pago se le cobra la comisión máxima.",
+      "limitBelowFee": "El tope debe ser mayor que la comisión máxima: a cada pago se le cobra la comisión máxima.",
       "depositTooLow": "El depósito debe ser de al menos {min} tADA."
     },
     "errors": {

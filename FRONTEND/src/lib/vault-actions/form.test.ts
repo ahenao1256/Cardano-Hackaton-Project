@@ -173,7 +173,8 @@ describe("validateCreateVault", () => {
       ok: false,
       errors: { maxSpend: FORM_ERROR.limitBelowFee },
     });
-    expect(validateCreateVault(values({ maxSpend: "2", maxFee: "2" })).ok).toBe(true);
+    expect(validateCreateVault(values({ maxSpend: "2", maxFee: "2" })).ok).toBe(false);
+    expect(validateCreateVault(values({ maxSpend: "2.5", maxFee: "2" })).ok).toBe(true);
   });
 
   it("exige un depósito mínimo para la UTxO de la bóveda", () => {

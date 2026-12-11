@@ -163,7 +163,8 @@ export const createVaultSchema = z
   })
   .superRefine((values, ctx) => {
     // Cada pago se cobra con la comisión máxima: un tope menor no deja pagar nada.
-    if (values.maxSpend < values.maxFee) {
+    // El validador cobra payout + max_fee y exige payout > 0: con tope = comisión el agente no puede pagar nada.
+    if (values.maxSpend <= values.maxFee) {
       ctx.addIssue({ code: "custom", message: FORM_ERROR.limitBelowFee, path: ["maxSpend"] });
     }
     if (values.deposit < MIN_DEPOSIT_ADA) {

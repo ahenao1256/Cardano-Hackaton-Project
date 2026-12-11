@@ -380,7 +380,7 @@
       "tooManyDestinations": "Up to {max} addresses.",
       "invalidAmount": "Enter an amount in tADA, with up to 6 decimals.",
       "notPositive": "The amount must be greater than 0.",
-      "limitBelowFee": "The budget must be at least the max fee: every payment is charged the max fee.",
+      "limitBelowFee": "The budget must be greater than the max fee: every payment is charged the max fee.",
       "depositTooLow": "The deposit must be at least {min} tADA."
     },
     "errors": {
