@@ -5,6 +5,7 @@
 //   npx tsx src/cli.ts state  <token>
 //   npx tsx src/cli.ts pay    <token> <to_address> <lovelace>
 //   npx tsx src/cli.ts deposit <token> <lovelace>
+//   npx tsx src/cli.ts update <token> <agent_key_hash> <allowed_addr[,addr...]> [max_spend] [period_ms] [max_fee]
 //   npx tsx src/cli.ts revoke <token>
 //
 // Amounts are lovelace. Builds, signs and submits through the generated tx3
@@ -13,7 +14,7 @@
 // MINIBF_URL (a local `trix devnet`, or Blockfrost with BLOCKFROST_PROJECT_ID).
 // See src/chain.ts and .env.example.
 //
-// Keys: OWNER_* signs create/deposit/revoke, AGENT_* signs pay. Each takes a
+// Keys: OWNER_* signs create/deposit/update/revoke, AGENT_* signs pay. Each takes a
 // raw ed25519 key (`*_PRIVATE_KEY`, hex) or a CIP-1852 mnemonic
 // (`*_MNEMONIC`), plus the address it answers for (`*_ADDRESS`).
 //
@@ -239,6 +240,27 @@ async function depositTo(token: string, lovelace: string): Promise<void> {
     console.log(`Deposited ${lovelace} lovelace. tx: ${hash}`);
 }
 
+/** The owner rotates the agent key and/or the rules; omitted limits keep their current value. */
+async function update(token: string, agentKey: string, allowed: string, maxSpend?: string, periodMs?: string, maxFee?: string) {
+    if (!/^[0-9a-f]{56}$/.test(agentKey)) throw new Error(`agent key hash must be 28 bytes of lowercase hex, got "${agentKey}"`);
+    const s = script();
+    const owner = await signer("OWNER");
+    const v = await vaultState(s, token);
+    const hash = await submit(
+        client(s, owner.party)
+            .updateRules({
+                token_name: token,
+                agent_key: agentKey,
+                allowed: allowed.split(",").map((a) => toPlutusAddress(a.trim())),
+                period_ms: Number(periodMs ?? v.periodMs),
+                max_spend: Number(maxSpend ?? v.maxSpend),
+                max_fee: Number(maxFee ?? v.maxFee),
+            } as unknown as Args<"updateRules">)
+            .env(s.env),
+    );
+    console.log(`Vault rules updated (agent ${v.agent} -> ${agentKey}). tx: ${hash}`);
+}
+
 async function revoke(token: string): Promise<void> {
     const s = script();
     const owner = await signer("OWNER");
@@ -254,6 +276,7 @@ const USAGE = `usage:
   cli.ts state <token>
   cli.ts pay <token> <to_address> <lovelace>
   cli.ts deposit <token> <lovelace>
+  cli.ts update <token> <agent_key_hash> <allowed_addr[,addr...]> [max_spend] [period_ms] [max_fee]
   cli.ts revoke <token>`;
 
 async function main(): Promise<void> {
@@ -276,6 +299,9 @@ async function main(): Promise<void> {
         case "deposit":
             need(2);
             return depositTo(a[0], a[1]);
+        case "update":
+            need(3);
+            return update(a[0], a[1], a[2], a[3], a[4], a[5]);
         case "revoke":
             need(1);
             return revoke(a[0]);
