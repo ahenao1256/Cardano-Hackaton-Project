@@ -130,6 +130,26 @@
   background-clip: padding-box, border-box !important;
 }
 
+/* Brillo tornasol del hero: desplazamiento lento (≥ 8 s); se apaga con reduced-motion. */
+@keyframes iridescent-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@utility animate-iridescent-drift {
+  background-size: 200% 200%;
+  animation: iridescent-drift 12s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Etiqueta del MASTER: 12/16, 500, mayúsculas, +0.08em */
 @utility text-label {
   font-size: 0.75rem;
