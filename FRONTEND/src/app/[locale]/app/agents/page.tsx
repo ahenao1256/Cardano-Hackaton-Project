@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { COMING_SOON_PAGE, ComingSoon } from "@/components/layout/coming-soon";
 
 export default function AgentsPage() {
-  return <PagePlaceholder page="agents" soon />;
+  return <ComingSoon page={COMING_SOON_PAGE.agents} />;
 }
