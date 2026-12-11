@@ -3,7 +3,7 @@ import re
 from fastapi import APIRouter, Header
 from fastapi.responses import JSONResponse
 
-from BACKEND.models.cardano_wallet import agent_wallet_info
+from BACKEND.settings import settings
 
 
 router = APIRouter(prefix="/mock-masumi", tags=["mock-masumi"])
@@ -20,7 +20,7 @@ def get_market_data(
                 "error": "Payment Required",
                 "payment": {
                     "amount_ada": 5.0,
-                    "destination_address": agent_wallet_info.address,
+                    "destination_address": settings.masumi_pay_to_address,
                     "currency": "tADA",
                 },
             },

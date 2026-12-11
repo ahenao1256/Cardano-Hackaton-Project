@@ -13,14 +13,32 @@ class Settings(BaseSettings):
     cardano_network: str = "preprod"
     blockfrost_project_id: str = ""
     agent_mnemonic: str = ""
-    vault_script_address: str = ""
-    masumi_service_url: str = "http://localhost:8000/api/mock-masumi"
+    vault_script_address: str = (
+        "addr_test1wqwhhmxr3tuazpchf2sdef8h88hjurh72d3zzdzh0d82tegpcnxcj"
+    )
+    vault_policy_id: str = "1d7becc38af9d107174aa0dca4f739ef2e0efe53622134577b4ea5e5"
+    vault_token_name: str = (
+        "3fd0e506d0eb016f2c1ea863c711fd61282f8b14bfb1d5fa47cca91c3c0bf001"
+    )
+    masumi_service_url: str = "http://127.0.0.1:8000/api/mock-masumi"
+    # Where the mock Masumi service asks to be paid. Must be in the vault's
+    # allow-list (the demo vault allows only this address), or the validator
+    # rejects the payment.
+    masumi_pay_to_address: str = (
+        "addr_test1vrsx0ksr6lnrnzac9rjy8n56f4c45y2p7xertlf827t7xuskynnly"
+    )
+    trp_url: str = "https://cardano-preprod.trp-m1.demeter.run"
+    dmtr_api_key: str = ""
+    koios_url: str = "https://preprod.koios.rest/api/v1"
+    use_onchain_tx3: bool = True
     llm_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    frontend_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
+        env_ignore_empty=True,
         extra="ignore",
     )
 

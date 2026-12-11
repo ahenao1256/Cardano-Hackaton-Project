@@ -12,6 +12,7 @@ class AgentWalletInfo(BaseModel):
 class VaultRulesState(BaseModel):
     period_limit_ada: float
     spent_in_period_ada: float
+    max_fee_ada: float = 2.0
     whitelisted_destinations: list[str]
     is_revoked: bool
 
