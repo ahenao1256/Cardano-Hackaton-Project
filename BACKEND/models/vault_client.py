@@ -1,10 +1,12 @@
 import asyncio
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
 import importlib
 from pathlib import Path
 import sys
 from threading import RLock
+import time
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -18,6 +20,7 @@ from pycardano import (
 )
 
 from BACKEND.schemas.vault_schemas import (
+    AgentExecutionLog,
     AgentVaultSummary,
     PaymentRequest,
     VaultRulesState,
@@ -26,6 +29,8 @@ from BACKEND.settings import settings
 
 
 LOVELACE_PER_ADA = 1_000_000
+HISTORY_CACHE_SECONDS = 30.0
+TX_INFO_BATCH_SIZE = 100
 _SLOT_OFFSETS = {
     "preprod": 1_655_683_200,
     "preview": 1_666_656_000,
@@ -198,11 +203,36 @@ def _vault_token_names(utxo: Any, policy_id: str) -> list[str]:
     return token_names
 
 
+def _koios_output_address(output: dict[str, Any]) -> str | None:
+    for field in ("address", "payment_addr"):
+        address = output.get(field)
+        if isinstance(address, str) and address.strip():
+            return address.strip()
+        if isinstance(address, dict):
+            bech32 = address.get("bech32") or address.get("address")
+            if isinstance(bech32, str) and bech32.strip():
+                return bech32.strip()
+    return None
+
+
+def _is_tx_hash(value: str) -> bool:
+    if len(value) != 64:
+        return False
+    try:
+        return len(bytes.fromhex(value)) == 32
+    except ValueError:
+        return False
+
+
 class AgentVaultClient:
     def __init__(self, initial_state: VaultRulesState):
         self._state = initial_state.model_copy(deep=True)
         self._lock = RLock()
         self._onchain_payment_lock = RLock()
+        self._history_lock = RLock()
+        self._history_cache: dict[
+            str, tuple[float, list[AgentExecutionLog]]
+        ] = {}
         self._tx3: Any | None = None
         self._real_mode = False
         self._pending_payments: dict[str, PendingPayment] = {}
@@ -534,6 +564,231 @@ class AgentVaultClient:
                 )
             )
         return result
+
+    def get_historical_payment_logs(
+        self, token_name: str | None = None
+    ) -> list[AgentExecutionLog]:
+        if not self._real_mode:
+            return []
+
+        selected_token_name = _normalize_token_name(token_name)
+        with self._history_lock:
+            cached = self._history_cache.get(selected_token_name)
+            now = time.monotonic()
+            if cached is not None and now - cached[0] < HISTORY_CACHE_SECONDS:
+                return [entry.model_copy(deep=True) for entry in cached[1]]
+
+            try:
+                entries = self._fetch_historical_payment_logs(selected_token_name)
+            except (
+                httpx.HTTPError,
+                KeyError,
+                OverflowError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ):
+                entries = []
+
+            self._history_cache[selected_token_name] = (
+                time.monotonic(),
+                entries,
+            )
+            return [entry.model_copy(deep=True) for entry in entries]
+
+    def _fetch_historical_payment_logs(
+        self, token_name: str
+    ) -> list[AgentExecutionLog]:
+        with httpx.Client(timeout=15.0) as client:
+            tx_hashes = self._fetch_asset_transaction_hashes(client, token_name)
+            if not tx_hashes:
+                return []
+            transactions = self._fetch_transaction_info(client, tx_hashes)
+
+        network = (
+            Network.MAINNET
+            if settings.cardano_network == "mainnet"
+            else Network.TESTNET
+        )
+        return self._payment_logs_from_transactions(
+            transactions,
+            token_name=token_name,
+            network=network,
+        )
+
+    @staticmethod
+    def _fetch_asset_transaction_hashes(
+        client: httpx.Client, token_name: str
+    ) -> list[str]:
+        response = client.post(
+            f"{settings.koios_url.rstrip('/')}/asset_txs",
+            headers={"Content-Type": "application/json"},
+            json={
+                "_asset_policy": settings.vault_policy_id,
+                "_asset_name": token_name,
+            },
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, list):
+            raise RuntimeError("Koios asset_txs response was not a list")
+
+        tx_hashes = []
+        seen: set[str] = set()
+        for item in payload:
+            tx_hash = item if isinstance(item, str) else (
+                item.get("tx_hash") if isinstance(item, dict) else None
+            )
+            if not isinstance(tx_hash, str):
+                continue
+            normalized = tx_hash.strip().lower()
+            if not _is_tx_hash(normalized):
+                continue
+            if normalized not in seen:
+                seen.add(normalized)
+                tx_hashes.append(normalized)
+        return tx_hashes
+
+    @staticmethod
+    def _fetch_transaction_info(
+        client: httpx.Client, tx_hashes: list[str]
+    ) -> list[dict[str, Any]]:
+        transactions = []
+        for offset in range(0, len(tx_hashes), TX_INFO_BATCH_SIZE):
+            batch = tx_hashes[offset : offset + TX_INFO_BATCH_SIZE]
+            response = client.post(
+                f"{settings.koios_url.rstrip('/')}/tx_info",
+                headers={"Content-Type": "application/json"},
+                json={"_tx_hashes": batch},
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, list):
+                raise RuntimeError("Koios tx_info response was not a list")
+            transactions.extend(
+                transaction
+                for transaction in payload
+                if isinstance(transaction, dict)
+            )
+        return transactions
+
+    def _payment_logs_from_transactions(
+        self,
+        transactions: list[dict[str, Any]],
+        *,
+        token_name: str,
+        network: Network,
+    ) -> list[AgentExecutionLog]:
+        logs = []
+        seen: set[str] = set()
+        policy_id = settings.vault_policy_id.lower()
+        vault_address = settings.vault_script_address.strip().lower()
+
+        for transaction in transactions:
+            tx_hash = transaction.get("tx_hash")
+            if not isinstance(tx_hash, str):
+                continue
+            tx_hash = tx_hash.strip().lower()
+            if not _is_tx_hash(tx_hash):
+                continue
+            if tx_hash in seen:
+                continue
+
+            tx_timestamp = transaction.get("tx_timestamp")
+            try:
+                timestamp = datetime.fromtimestamp(
+                    float(tx_timestamp),
+                    tz=timezone.utc,
+                ).isoformat()
+            except (OSError, OverflowError, TypeError, ValueError):
+                continue
+
+            outputs = transaction.get("outputs")
+            if not isinstance(outputs, list) or not outputs:
+                outputs = transaction.get("tx_outputs")
+            if not isinstance(outputs, list):
+                continue
+
+            vault_state = None
+            for output_index, output in enumerate(outputs):
+                if not isinstance(output, dict):
+                    continue
+                address = _koios_output_address(output)
+                if (
+                    address is None
+                    or address.strip().lower() != vault_address
+                    or token_name not in _vault_token_names(output, policy_id)
+                ):
+                    continue
+
+                inline_datum = output.get("inline_datum")
+                if isinstance(inline_datum, str):
+                    inline_datum = {"bytes": inline_datum}
+                try:
+                    vault_state = _decode_vault_utxo(
+                        {
+                            "tx_hash": tx_hash,
+                            "tx_index": output.get("tx_index", output_index),
+                            "value": output.get("value", "0"),
+                            "inline_datum": inline_datum,
+                        },
+                        network,
+                    )
+                except (KeyError, TypeError, ValueError, RuntimeError):
+                    continue
+                break
+
+            if vault_state is None:
+                continue
+
+            allowed = {
+                address.strip().lower()
+                for address in vault_state.allowed
+            }
+            payment = None
+            for output in outputs:
+                if not isinstance(output, dict):
+                    continue
+                address = _koios_output_address(output)
+                if (
+                    address is None
+                    or address.strip().lower() == vault_address
+                    or address.strip().lower() not in allowed
+                ):
+                    continue
+                try:
+                    decoded_address = Address.decode(address)
+                    payment_part = decoded_address.payment_part
+                    if (
+                        isinstance(payment_part, VerificationKeyHash)
+                        and bytes(payment_part).hex() == vault_state.owner.lower()
+                    ):
+                        continue
+                    amount_ada = int(output["value"]) / LOVELACE_PER_ADA
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if amount_ada > 0:
+                    payment = (address, amount_ada)
+                    break
+
+            if payment is None:
+                continue
+
+            destination, amount_ada = payment
+            logs.append(
+                AgentExecutionLog(
+                    id=tx_hash,
+                    step="Pay Masumi x402 request",
+                    status="SUCCESS",
+                    amount_ada=amount_ada,
+                    destination=destination,
+                    tx_hash=tx_hash,
+                    validator_message="Verified on Cardano Preprod",
+                    timestamp=timestamp,
+                )
+            )
+            seen.add(tx_hash)
+        return logs
 
     def _fetch_vault_utxos(self, client: httpx.Client) -> list[dict[str, Any]]:
         response = client.post(

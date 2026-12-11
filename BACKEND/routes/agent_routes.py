@@ -180,9 +180,33 @@ async def execute_agent_task(task: AgentTaskRequest) -> AgentTaskResponse:
 
 
 @router.get("/logs", response_model=list[AgentExecutionLog])
-def get_agent_logs() -> list[AgentExecutionLog]:
+def get_agent_logs(
+    token_name: str | None = Query(
+        default=None,
+        min_length=2,
+        max_length=64,
+        pattern=r"^(?:[0-9a-fA-F]{2})+$",
+    ),
+) -> list[AgentExecutionLog]:
     with _logs_lock:
-        return list(reversed(_execution_logs))
+        session_logs = list(reversed(_execution_logs))
+
+    if not vault_client.real_mode:
+        return session_logs
+
+    historical_logs = vault_client.get_historical_payment_logs(
+        token_name=token_name
+    )
+    merged_logs = []
+    seen_tx_hashes: set[str] = set()
+    for entry in [*session_logs, *historical_logs]:
+        if entry.tx_hash:
+            normalized_hash = entry.tx_hash.lower()
+            if normalized_hash in seen_tx_hashes:
+                continue
+            seen_tx_hashes.add(normalized_hash)
+        merged_logs.append(entry)
+    return sorted(merged_logs, key=lambda entry: entry.timestamp, reverse=True)
 
 
 @router.get("/vault-state", response_model=VaultRulesState)
