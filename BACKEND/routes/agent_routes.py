@@ -8,7 +8,6 @@ from fastapi import APIRouter, HTTPException
 from google.genai import errors
 
 from BACKEND.models.ai_agent import AgentVaultBrain, GeminiAgentError
-from BACKEND.models.cardano_wallet import agent_wallet_info
 from BACKEND.models.vault_client import AgentVaultClient
 from BACKEND.schemas.vault_schemas import (
     AgentExecutionLog,
@@ -16,6 +15,7 @@ from BACKEND.schemas.vault_schemas import (
     AgentTaskResponse,
     VaultRulesState,
 )
+from BACKEND.settings import settings
 
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -24,7 +24,9 @@ vault_client = AgentVaultClient(
     initial_state=VaultRulesState(
         period_limit_ada=50.0,
         spent_in_period_ada=0.0,
-        whitelisted_destinations=[agent_wallet_info.address],
+        # Same allow-list as the on-chain demo vault, so simulation and
+        # preprod accept and reject the same payments.
+        whitelisted_destinations=[settings.masumi_pay_to_address],
         is_revoked=False,
     )
 )
