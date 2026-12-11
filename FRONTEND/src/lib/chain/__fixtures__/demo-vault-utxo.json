@@ -1,0 +1,16 @@
+{
+  "tx_hash": "3c8cd5bc0aad8e7e6777c58216ba1dbaa879d5f1ccb6ff6e7f4ea2466a6a63c4",
+  "tx_index": 1,
+  "address": "addr_test1wqwhhmxr3tuazpchf2sdef8h88hjurh72d3zzdzh0d82tegpcnxcj",
+  "value": "77860255",
+  "inline_datum": {
+    "bytes": "d87988581c952b410d4eb44d7b6f791a550336ef4da032b3dbb6e7f9808c47ef8a581c33a0ede63133fd1fc0816fa2bd3d4021db3ccb54cb90c93e922e4d4f81d87982d87981581ce067da03d7e6398bb828e443ce9a4d715a1141f1b235fd275797e372d87a801a05265c001a02faf0801a001e84801b000001a2678ca4001a006acfc0"
+  },
+  "asset_list": [
+    {
+      "policy_id": "1d7becc38af9d107174aa0dca4f739ef2e0efe53622134577b4ea5e5",
+      "asset_name": "3fd0e506d0eb016f2c1ea863c711fd61282f8b14bfb1d5fa47cca91c3c0bf001",
+      "quantity": "1"
+    }
+  ]
+}

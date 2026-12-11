@@ -13,7 +13,13 @@ const nextConfig: NextConfig = {
   // que no depende de la lista de CORS del backend (que solo admite localhost:3000).
   async rewrites() {
     const backendUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000").replace(/\/+$/, "");
-    return [{ source: "/api/backend/:path*", destination: `${backendUrl}/:path*` }];
+    // Proxy a Koios para la capa on-chain: Koios no devuelve Access-Control-Allow-Origin a
+    // orígenes ajenos (probado desde el navegador), así que el navegador lo consulta aquí.
+    const koiosUrl = (process.env.KOIOS_URL || "https://preprod.koios.rest/api/v1").replace(/\/+$/, "");
+    return [
+      { source: "/api/backend/:path*", destination: `${backendUrl}/:path*` },
+      { source: "/api/koios/:path*", destination: `${koiosUrl}/:path*` },
+    ];
   },
   turbopack: {
     resolveAlias: {
@@ -23,6 +29,9 @@ const nextConfig: NextConfig = {
       // importaciones a la 0.8.4 de la raíz (la que usa @meshsdk/core 2.0.1), que importa
       // "libsodium-sumo" como paquete y sí resuelve. Misma API pública.
       "libsodium-wrappers-sumo": "./node_modules/libsodium-wrappers-sumo",
+      // tx3-sdk trae `await import("fs/promises")` en Protocol.fromFile (solo Node). La capa
+      // on-chain no lo usa; en el navegador se resuelve a un módulo vacío.
+      "fs/promises": { browser: "./src/lib/chain/empty-module.ts" },
     },
   },
 };
