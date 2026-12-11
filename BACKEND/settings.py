@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     vault_script_address: str = ""
     masumi_service_url: str = "http://localhost:8000/api/mock-masumi"
     llm_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
