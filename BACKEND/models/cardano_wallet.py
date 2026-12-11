@@ -14,10 +14,7 @@ def create_agent_wallet() -> AgentWalletInfo:
     mnemonic = settings.agent_mnemonic.strip()
     if not mnemonic:
         mnemonic = HDWallet.generate_mnemonic()
-        print(
-            "AGENT_MNEMONIC is unset. Temporary agent wallet mnemonic "
-            f"(save it securely if you need to reuse this wallet): {mnemonic}"
-        )
+        print("AGENT_MNEMONIC is unset; using ephemeral in-memory wallet")
 
     root_wallet = HDWallet.from_mnemonic(mnemonic)
     payment_wallet = root_wallet.derive_from_path("m/1852'/1815'/0'/0/0")

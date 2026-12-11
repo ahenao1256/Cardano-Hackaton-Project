@@ -48,12 +48,14 @@ class NormalizeAddressTests(unittest.TestCase):
         client = AgentVaultClient.__new__(AgentVaultClient)
         client._lock = RLock()
         client._onchain_payment_lock = RLock()
-        client._pending_payment = None
+        client._pending_payments = {}
+        client._max_fee_by_token_name = {}
         client._state = VaultRulesState(
             period_limit_ada=50.0,
             spent_in_period_ada=0.0,
             whitelisted_destinations=[other_allowed_address],
             is_revoked=False,
+            execution_mode="simulation",
         )
         client._tx3 = Mock()
         client._tx3.script_env.return_value = ({}, "script-policy")
@@ -79,7 +81,11 @@ class NormalizeAddressTests(unittest.TestCase):
                 vault_policy_id="script-policy",
                 vault_script_address="vault-script-address",
             ),
-            patch.object(client, "_fetch_onchain_state", return_value=(vault, 100)),
+            patch.object(
+                client,
+                "_fetch_onchain_state",
+                return_value=(vault, 100),
+            ) as fetch_state,
             patch.object(client, "_current_period_end", return_value=200_000_000),
             patch.object(
                 client,
@@ -98,12 +104,15 @@ class NormalizeAddressTests(unittest.TestCase):
                     destination_address=f" {destination.upper()} ",
                     amount_ada=1.0,
                     reason="test",
-                )
+                ),
+                token_name="ab" * 32,
             )
 
         self.assertEqual(result, "submitted-tx")
+        fetch_state.assert_called_once_with("ab" * 32)
         submitted_request = submit_payment.await_args.kwargs["request"]
         self.assertEqual(submitted_request.destination_address, destination)
+        self.assertEqual(submit_payment.await_args.kwargs["token_name"], "ab" * 32)
 
     def test_rpc_script_failure_keeps_complete_error_details(self) -> None:
         rpc_error = GenericRpcError(
@@ -114,12 +123,14 @@ class NormalizeAddressTests(unittest.TestCase):
         client = AgentVaultClient.__new__(AgentVaultClient)
         client._lock = RLock()
         client._onchain_payment_lock = RLock()
-        client._pending_payment = None
+        client._pending_payments = {}
+        client._max_fee_by_token_name = {}
         client._state = VaultRulesState(
             period_limit_ada=50.0,
             spent_in_period_ada=0.0,
             whitelisted_destinations=[],
             is_revoked=False,
+            execution_mode="simulation",
         )
         client._tx3 = Mock()
         client._tx3.script_env.return_value = ({}, "script-policy")
