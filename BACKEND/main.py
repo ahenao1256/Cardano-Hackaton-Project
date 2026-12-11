@@ -11,6 +11,7 @@ if project_root not in sys.path:
 
 from BACKEND.routes.agent_routes import router as agent_router
 from BACKEND.routes.mock_masumi_routes import router as mock_masumi_router
+from BACKEND.routes.trp_routes import router as trp_router
 from BACKEND.routes.wallet_routes import router as wallet_router
 
 
@@ -27,6 +28,7 @@ app.add_middleware(
 app.include_router(wallet_router, prefix="/api")
 app.include_router(agent_router, prefix="/api")
 app.include_router(mock_masumi_router, prefix="/api")
+app.include_router(trp_router, prefix="/api")
 
 
 @app.get("/health")

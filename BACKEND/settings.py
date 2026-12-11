@@ -13,14 +13,25 @@ class Settings(BaseSettings):
     cardano_network: str = "preprod"
     blockfrost_project_id: str = ""
     agent_mnemonic: str = ""
-    vault_script_address: str = ""
-    masumi_service_url: str = "http://localhost:8000/api/mock-masumi"
+    vault_script_address: str = (
+        "addr_test1wqwhhmxr3tuazpchf2sdef8h88hjurh72d3zzdzh0d82tegpcnxcj"
+    )
+    vault_policy_id: str = "1d7becc38af9d107174aa0dca4f739ef2e0efe53622134577b4ea5e5"
+    vault_token_name: str = (
+        "3fd0e506d0eb016f2c1ea863c711fd61282f8b14bfb1d5fa47cca91c3c0bf001"
+    )
+    masumi_service_url: str = "http://127.0.0.1:8000/api/mock-masumi"
+    trp_url: str = "https://demeter.run"
+    dmtr_api_key: str = ""
+    koios_url: str = "https://koios.rest"
+    use_onchain_tx3: bool = True
     llm_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
+        env_ignore_empty=True,
         extra="ignore",
     )
 

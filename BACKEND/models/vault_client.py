@@ -1,29 +1,204 @@
+import asyncio
+from dataclasses import dataclass
+from decimal import Decimal
+import importlib
+from pathlib import Path
+import sys
 from threading import RLock
+from typing import Any
 from uuid import uuid4
 
+import httpx
+from pycardano import (
+    Address,
+    Network,
+    PointerAddress,
+    ScriptHash,
+    VerificationKeyHash,
+)
+
 from BACKEND.schemas.vault_schemas import PaymentRequest, VaultRulesState
+from BACKEND.settings import settings
+
+
+LOVELACE_PER_ADA = 1_000_000
+_SLOT_OFFSETS = {
+    "preprod": 1_655_683_200,
+    "preview": 1_666_656_000,
+    "mainnet": 1_591_566_291,
+}
 
 
 class ValidatorRejectionError(Exception):
-    """Raised when a payment violates the local vault validator rules."""
+    """Raised when a payment violates the local or on-chain vault validator."""
+
+
+@dataclass(frozen=True)
+class OnChainVaultState:
+    utxo: str
+    lovelace: int
+    owner: str
+    agent: str
+    allowed: list[str]
+    period_ms: int
+    max_spend: int
+    max_fee: int
+    period_end: int
+    spent: int
+
+
+@dataclass(frozen=True)
+class PendingPayment:
+    input_utxo: str
+    period_end: int
+    spent_after: int
+    tx_hash: str
+
+
+def _constructor(value: Any) -> tuple[int, list[Any]]:
+    import cbor2
+
+    if not isinstance(value, cbor2.CBORTag):
+        raise ValueError("Expected a Plutus constructor")
+    if 121 <= value.tag <= 127:
+        return value.tag - 121, value.value
+    if 1280 <= value.tag <= 1400:
+        return value.tag - 1280 + 7, value.value
+    if value.tag == 102 and isinstance(value.value, list) and len(value.value) == 2:
+        return int(value.value[0]), value.value[1]
+    raise ValueError(f"Unsupported Plutus constructor tag: {value.tag}")
+
+
+def _decode_credential(value: Any) -> Any:
+    index, fields = _constructor(value)
+    if len(fields) != 1 or not isinstance(fields[0], bytes):
+        raise ValueError("Invalid Plutus credential")
+    if index == 0:
+        return VerificationKeyHash(fields[0])
+    if index == 1:
+        return ScriptHash(fields[0])
+    raise ValueError(f"Unsupported Plutus credential constructor: {index}")
+
+
+def _decode_allowed_address(value: Any, network: Network) -> str:
+    address_constructor, fields = _constructor(value)
+    if address_constructor != 0 or len(fields) != 2:
+        raise ValueError("Invalid Plutus Address datum")
+
+    payment_part = _decode_credential(fields[0])
+    staking_part = None
+    option_constructor, option_fields = _constructor(fields[1])
+    if option_constructor == 0:
+        if len(option_fields) != 1:
+            raise ValueError("Invalid Plutus Some stake credential")
+        stake_constructor, stake_fields = _constructor(option_fields[0])
+        if stake_constructor == 0 and len(stake_fields) == 1:
+            staking_part = _decode_credential(stake_fields[0])
+        elif stake_constructor == 1 and len(stake_fields) == 3:
+            if any(not isinstance(item, int) for item in stake_fields):
+                raise ValueError("Invalid Plutus pointer stake credential")
+            staking_part = PointerAddress(*(int(item) for item in stake_fields))
+        else:
+            raise ValueError("Unsupported Plutus stake credential")
+    elif option_constructor != 1 or option_fields:
+        raise ValueError("Invalid Plutus Option stake credential")
+
+    return str(
+        Address(
+            payment_part=payment_part,
+            staking_part=staking_part,
+            network=network,
+        )
+    )
 
 
 class AgentVaultClient:
     def __init__(self, initial_state: VaultRulesState):
         self._state = initial_state.model_copy(deep=True)
         self._lock = RLock()
+        self._onchain_payment_lock = RLock()
+        self._tx3: Any | None = None
+        self._real_mode = False
+        self._pending_payment: PendingPayment | None = None
+
+        if not settings.use_onchain_tx3:
+            print("USE_ONCHAIN_TX3=False; AgentVault payments use local simulation.")
+            return
+        if not settings.dmtr_api_key.strip():
+            print("DMTR_API_KEY is empty; AgentVault payments use local simulation.")
+            return
+
+        python_client_dir = (
+            Path(__file__).resolve().parents[2]
+            / "off-chain"
+            / "python"
+        )
+        if str(python_client_dir) not in sys.path:
+            sys.path.insert(0, str(python_client_dir))
+        try:
+            self._tx3 = importlib.import_module("agent_pay")
+        except ImportError as exc:
+            print(
+                "Tx3 generated agent_vault client is unavailable; "
+                f"using local simulation instead: {exc}",
+                file=sys.stderr,
+            )
+            return
+
+        self._real_mode = True
+
+    @property
+    def real_mode(self) -> bool:
+        return self._real_mode
+
+    @property
+    def max_fee_ada(self) -> float:
+        with self._lock:
+            return self._state.max_fee_ada
 
     def get_state(self) -> VaultRulesState:
+        if self._real_mode:
+            if settings.cardano_network != "preprod":
+                raise RuntimeError(
+                    "On-chain vault reads are restricted to CARDANO_NETWORK=preprod"
+                )
+            chain_state, tip_slot = self._fetch_onchain_state()
+            spent = self._current_period_spent(chain_state, tip_slot)
+            period_end = self._current_period_end(chain_state, tip_slot)
+            with self._lock:
+                pending = self._pending_payment
+                if pending is not None:
+                    if (
+                        pending.input_utxo == chain_state.utxo
+                        and pending.period_end == period_end
+                    ):
+                        spent = max(spent, pending.spent_after)
+                    else:
+                        self._pending_payment = None
+            return VaultRulesState(
+                period_limit_ada=chain_state.max_spend / LOVELACE_PER_ADA,
+                spent_in_period_ada=spent / LOVELACE_PER_ADA,
+                max_fee_ada=chain_state.max_fee / LOVELACE_PER_ADA,
+                whitelisted_destinations=chain_state.allowed,
+                is_revoked=False,
+            )
+
         with self._lock:
             return self._state.model_copy(deep=True)
 
     def reset_period_spending(self) -> VaultRulesState:
+        if self._real_mode:
+            return self.get_state()
+
         with self._lock:
             self._state.spent_in_period_ada = 0.0
             return self._state.model_copy(deep=True)
 
     def execute_vault_payment(self, request: PaymentRequest) -> str:
-        """Validate and simulate a payment; no transaction is submitted on-chain."""
+        """Submit through Tx3 in real mode, otherwise enforce the local demo rules."""
+        if self._real_mode:
+            return self._execute_onchain_payment(request)
+
         with self._lock:
             if self._state.is_revoked:
                 raise ValidatorRejectionError("ScriptFailure: Vault has been revoked")
@@ -33,12 +208,275 @@ class AgentVaultClient:
                     "ScriptFailure: Destination not in whitelist"
                 )
 
-            total_spent = self._state.spent_in_period_ada + request.amount_ada
-            if total_spent > self._state.period_limit_ada:
+            charge_ada = request.amount_ada + self._state.max_fee_ada
+            if self._state.spent_in_period_ada + charge_ada > self._state.period_limit_ada:
                 raise ValidatorRejectionError(
                     "ScriptFailure: Period spending limit exceeded"
                 )
 
-            self._state.spent_in_period_ada = total_spent
+            self._state.spent_in_period_ada += charge_ada
 
         return uuid4().hex + uuid4().hex
+
+    def _execute_onchain_payment(self, request: PaymentRequest) -> str:
+        with self._onchain_payment_lock:
+            return self._execute_onchain_payment_locked(request)
+
+    def _execute_onchain_payment_locked(self, request: PaymentRequest) -> str:
+        if self._tx3 is None:
+            raise RuntimeError("Tx3 client was not initialized")
+        if settings.cardano_network != "preprod":
+            raise RuntimeError(
+                "On-chain Tx3 payments are restricted to CARDANO_NETWORK=preprod"
+            )
+        if not settings.agent_mnemonic.strip():
+            raise RuntimeError("AGENT_MNEMONIC is required for on-chain Tx3 payments")
+
+        vault, tip_slot = self._fetch_onchain_state()
+        period_end = self._current_period_end(vault, tip_slot)
+        with self._lock:
+            pending = self._pending_payment
+            if pending is not None:
+                if (
+                    pending.input_utxo == vault.utxo
+                    and pending.period_end == period_end
+                ):
+                    raise RuntimeError(
+                        f"Tx {pending.tx_hash} was submitted; waiting for the vault UTxO to update"
+                    )
+                self._pending_payment = None
+
+        period_end, spent_before, until_slot = self._payment_period(vault, tip_slot)
+        payout_value = Decimal(str(request.amount_ada)) * LOVELACE_PER_ADA
+        if payout_value != payout_value.to_integral_value():
+            raise ValueError("Payment amount must have at most six decimal places")
+        payout = int(payout_value)
+        charge = payout + vault.max_fee
+        if spent_before + charge > vault.max_spend:
+            raise ValidatorRejectionError(
+                "ScriptFailure: Period spending limit exceeded"
+            )
+        if vault.allowed and request.destination_address not in vault.allowed:
+            raise ValidatorRejectionError(
+                "ScriptFailure: Destination not in whitelist"
+            )
+
+        try:
+            env, script_hash = self._tx3.script_env()
+            if script_hash.lower() != settings.vault_policy_id.lower():
+                raise RuntimeError(
+                    "Configured VAULT_POLICY_ID does not match blueprint script hash"
+                )
+            blueprint_address = self._tx3.vault_address(
+                script_hash,
+                settings.cardano_network,
+            )
+            if blueprint_address != settings.vault_script_address:
+                raise RuntimeError(
+                    "Configured VAULT_SCRIPT_ADDRESS does not match blueprint network/address"
+                )
+            tx_hash = asyncio.run(
+                self._submit_tx3_payment(
+                    request=request,
+                    payout=payout,
+                    period_end=period_end,
+                    spent_before=spent_before,
+                    tip_slot=tip_slot,
+                    until_slot=until_slot,
+                    env=env,
+                )
+            )
+        except Exception as exc:
+            if self._is_script_failure(exc):
+                raise ValidatorRejectionError(
+                    f"ScriptFailure: {self._script_failure_message(exc)}"
+                ) from exc
+            raise
+
+        with self._lock:
+            self._pending_payment = PendingPayment(
+                input_utxo=vault.utxo,
+                period_end=period_end,
+                spent_after=spent_before + charge,
+                tx_hash=tx_hash,
+            )
+            self._state.spent_in_period_ada = (
+                spent_before + charge
+            ) / LOVELACE_PER_ADA
+            self._state.period_limit_ada = vault.max_spend / LOVELACE_PER_ADA
+            self._state.max_fee_ada = vault.max_fee / LOVELACE_PER_ADA
+            self._state.whitelisted_destinations = vault.allowed
+            self._state.is_revoked = False
+
+        return tx_hash
+
+    async def _submit_tx3_payment(
+        self,
+        *,
+        request: PaymentRequest,
+        payout: int,
+        period_end: int,
+        spent_before: int,
+        tip_slot: int,
+        until_slot: int,
+        env: dict[str, str],
+    ) -> str:
+        from tx3_sdk import CardanoSigner, ClientOptions, Party
+
+        from BACKEND.models.cardano_wallet import agent_wallet_info
+
+        address = agent_wallet_info.address
+        signer = CardanoSigner.from_mnemonic(address, settings.agent_mnemonic.strip())
+        tx3_client = self._tx3.Client(
+            ClientOptions(
+                endpoint=settings.trp_url,
+                headers={"dmtr-api-key": settings.dmtr_api_key},
+            ),
+            self._tx3.Profile(settings.cardano_network),
+        )
+        builder = (
+            tx3_client.with_vault(Party.address(settings.vault_script_address))
+            .with_agent(Party.signer(signer))
+            .agent_pay(
+                self._tx3.AgentPayParams(
+                    token_name=bytes.fromhex(settings.vault_token_name),
+                    to=request.destination_address,
+                    payout=payout,
+                    period_end=period_end,
+                    spent_before=spent_before,
+                    from_slot=tip_slot,
+                    until_slot=until_slot,
+                )
+            )
+            .env(env)
+        )
+
+        submitted = None
+        try:
+            resolved = await builder.resolve()
+            signed = await resolved.sign()
+            submitted = await signed.submit()
+            return submitted.hash
+        finally:
+            if submitted is not None:
+                await submitted.trp.close()
+
+    def _fetch_onchain_state(self) -> tuple[OnChainVaultState, int]:
+        import cbor2
+
+        base_url = settings.koios_url.rstrip("/")
+        headers = {"Content-Type": "application/json"}
+        with httpx.Client(timeout=30.0) as client:
+            response = client.post(
+                f"{base_url}/address_utxos",
+                headers=headers,
+                json={
+                    "_addresses": [settings.vault_script_address],
+                    "_extended": True,
+                },
+            )
+            response.raise_for_status()
+            utxos = response.json()
+
+            if not isinstance(utxos, list):
+                raise RuntimeError("Koios address_utxos response was not a list")
+            unit = settings.vault_policy_id + settings.vault_token_name
+            vault_utxo = next(
+                (
+                    utxo
+                    for utxo in utxos
+                    if any(
+                        asset.get("policy_id", "") + (asset.get("asset_name") or "")
+                        == unit
+                        for asset in utxo.get("asset_list") or []
+                    )
+                ),
+                None,
+            )
+            if vault_utxo is None:
+                raise ValidatorRejectionError(
+                    "ScriptFailure: Vault NFT not found; vault may be revoked"
+                )
+
+            inline_datum = vault_utxo.get("inline_datum")
+            if not isinstance(inline_datum, dict) or not inline_datum.get("bytes"):
+                raise RuntimeError("Vault NFT UTxO has no inline datum")
+            datum = cbor2.loads(bytes.fromhex(inline_datum["bytes"]))
+            fields = getattr(datum, "value", None)
+            if not isinstance(fields, list) or len(fields) != 8:
+                raise RuntimeError("VaultDatum must contain exactly eight fields")
+
+            network = (
+                Network.MAINNET
+                if settings.cardano_network == "mainnet"
+                else Network.TESTNET
+            )
+            allowed = [
+                _decode_allowed_address(address, network)
+                for address in fields[2]
+            ]
+
+            state = OnChainVaultState(
+                utxo=f"{vault_utxo['tx_hash']}#{vault_utxo['tx_index']}",
+                lovelace=int(vault_utxo["value"]),
+                owner=bytes(fields[0]).hex(),
+                agent=bytes(fields[1]).hex(),
+                allowed=allowed,
+                period_ms=int(fields[3]),
+                max_spend=int(fields[4]),
+                max_fee=int(fields[5]),
+                period_end=int(fields[6]),
+                spent=int(fields[7]),
+            )
+
+            tip_response = client.get(f"{base_url}/tip")
+            tip_response.raise_for_status()
+            tip_payload = tip_response.json()
+
+        if not isinstance(tip_payload, list) or not tip_payload:
+            raise RuntimeError("Koios tip response was empty")
+        return state, int(tip_payload[0]["abs_slot"])
+
+    def _payment_period(
+        self, vault: OnChainVaultState, tip_slot: int
+    ) -> tuple[int, int, int]:
+        period_end = self._current_period_end(vault, tip_slot)
+        spent_before = vault.spent if vault.period_end == period_end else 0
+        slot_offset = _SLOT_OFFSETS[settings.cardano_network]
+        time_ms = (tip_slot + slot_offset) * 1000
+        until_slot = tip_slot + min(
+            300,
+            (period_end - time_ms) // 1000 - 1,
+        )
+        if until_slot <= tip_slot:
+            raise RuntimeError("The vault budget period ends imminently; retry shortly")
+        return period_end, spent_before, until_slot
+
+    @staticmethod
+    def _current_period_end(vault: OnChainVaultState, tip_slot: int) -> int:
+        slot_offset = _SLOT_OFFSETS.get(settings.cardano_network)
+        if slot_offset is None:
+            raise RuntimeError(
+                f"Unsupported Cardano network for Tx3: {settings.cardano_network}"
+            )
+        if vault.period_ms <= 0:
+            raise RuntimeError("VaultDatum period_ms must be greater than zero")
+        time_ms = (tip_slot + slot_offset) * 1000
+        return (time_ms // vault.period_ms + 1) * vault.period_ms
+
+    @staticmethod
+    def _current_period_spent(vault: OnChainVaultState, tip_slot: int) -> int:
+        current_period_end = AgentVaultClient._current_period_end(vault, tip_slot)
+        return vault.spent if vault.period_end == current_period_end else 0
+
+    @staticmethod
+    def _is_script_failure(exc: Exception) -> bool:
+        return (
+            getattr(exc, "code", None) == -32003
+            or "tx script returned failure" in str(exc).lower()
+        )
+
+    @staticmethod
+    def _script_failure_message(exc: Exception) -> str:
+        message = getattr(exc, "message", None) or str(exc)
+        return f"On-chain validator rejected payment: {message}"
