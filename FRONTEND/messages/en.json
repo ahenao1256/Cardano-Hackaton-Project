@@ -363,7 +363,7 @@
     "revoke": {
       "title": "Revoke this vault?",
       "description": "Revoking burns the vault NFT and sends every tADA in it back to your wallet. The agent can't pay from it anymore.",
-      "returns": "{amount} tADA will return to your wallet.",
+      "returns": "{amount} tADA will return to your wallet, minus the network fee (~1.8 tADA on preprod), which is paid from the vault.",
       "irreversible": "This can't be undone. To give the agent a budget again you'll need a new vault.",
       "confirm": "Revoke and withdraw",
       "toastSuccess": "Vault revoked",

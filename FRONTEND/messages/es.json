@@ -363,7 +363,7 @@
     "revoke": {
       "title": "¿Revocar esta bóveda?",
       "description": "Al revocarla se quema el NFT de la bóveda y todos sus tADA vuelven a tu billetera. El agente ya no podrá pagar desde ella.",
-      "returns": "Volverán {amount} tADA a tu billetera.",
+      "returns": "Volverán {amount} tADA a tu billetera, menos la comisión de red (~1,8 tADA en preprod), que sale de la bóveda.",
       "irreversible": "No se puede deshacer. Para volver a darle presupuesto al agente necesitarás una bóveda nueva.",
       "confirm": "Revocar y retirar",
       "toastSuccess": "Bóveda revocada",
