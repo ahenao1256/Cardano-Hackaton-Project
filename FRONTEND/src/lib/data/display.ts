@@ -1,3 +1,4 @@
+import { PREPROD_EXPLORER_TX } from "../chain/types";
 import { shortenAddress } from "../wallet/format";
 import type { AgentLog } from "./types";
 
@@ -18,4 +19,13 @@ export function shortenHash(hash: string): string {
 /** Los pagos más recientes para el panel. El origen ya los entrega del más nuevo al más viejo. */
 export function latestLogs(logs: AgentLog[]): AgentLog[] {
   return logs.slice(0, LATEST_LOGS_LIMIT);
+}
+
+/**
+ * Enlace a Cardanoscan (preprod) del pago, o null si no hay hash o si es simulado:
+ * un hash simulado no existe en la cadena y nunca se enlaza.
+ */
+export function txExplorerUrl(log: Pick<AgentLog, "txHash" | "simulated">): string | null {
+  if (log.txHash === null || log.simulated) return null;
+  return `${PREPROD_EXPLORER_TX}${encodeURIComponent(log.txHash)}`;
 }

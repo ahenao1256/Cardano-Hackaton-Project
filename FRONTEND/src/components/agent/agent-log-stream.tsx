@@ -6,7 +6,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { PaymentStatusBadge } from "@/components/dashboard/payment-status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { displayDestination, shortenHash } from "@/lib/data/display";
+import { displayDestination } from "@/lib/data/display";
+import { TxHash } from "@/components/data/tx-hash";
 import { formatTada } from "@/lib/data/quota";
 import { PAYMENT_STATUS, type AgentLog } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
@@ -85,15 +86,7 @@ function LogRow({ log }: { log: AgentLog }) {
             ? t("toDestination", { destination: displayDestination(log.destination) })
             : t("noDestination")}
           <span aria-hidden="true"> · </span>
-          {log.txHash ? (
-            <>
-              {/* Hash del mock: texto, nunca enlace a Cardanoscan. */}
-              <span className="font-mono">{shortenHash(log.txHash)}</span>
-              {log.simulated ? ` (${t("simulatedTx")})` : null}
-            </>
-          ) : (
-            t("noTx")
-          )}
+          <TxHash log={log} />
         </p>
         {log.validatorMessage ? (
           <p

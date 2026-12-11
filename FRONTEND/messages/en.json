@@ -119,8 +119,14 @@
   "Dashboard": {
     "title": "Vault",
     "subtitle": "Your agent's budget for this period, the destinations it can pay and its latest payments.",
-    "demoData": "Demo data",
-    "demoDataHint": "Data comes from the demo backend. Payments are simulated and their transaction hashes don't exist on-chain.",
+    "mode": {
+      "live": "Live on preprod",
+      "simulation": "Simulation",
+      "unknown": "Mode pending",
+      "liveHint": "Payments are real transactions on the Cardano preprod testnet. Open any hash on Cardanoscan to check it.",
+      "simulationHint": "The backend is in simulation mode: it checks each payment against the vault rules, but nothing reaches the chain and the transaction hashes don't exist.",
+      "unknownHint": "The mode shows up with the agent's first payment: a real hash means live on preprod, a simulated one means simulation."
+    },
     "vaultTitle": "Agent vault",
     "statusActive": "Active",
     "statusRevoked": "Revoked",
@@ -152,6 +158,7 @@
       "error": "Error"
     },
     "simulatedTx": "Simulated tx",
+    "viewOnExplorer": "View transaction {hash} on Cardanoscan (opens in a new tab)",
     "noTx": "No transaction",
     "toDestination": "To {destination}",
     "noDestination": "No destination",

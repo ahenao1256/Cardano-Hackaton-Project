@@ -1,11 +1,8 @@
-import { FlaskConical } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { VaultDashboard } from "@/components/dashboard/vault-dashboard";
-import { Badge } from "@/components/ui/badge";
+import { ExecutionModeBadge, ExecutionModeHint } from "@/components/data/execution-mode-badge";
 
-// Mientras el origen sea el mock del backend, el panel lo dice: los pagos son simulados.
-const isDemo = process.env.NEXT_PUBLIC_DATA_SOURCE !== "onchain";
-
+// La etiqueta del modo (en vivo o simulación) la decide el backend, no una variable del front.
 export default function DashboardPage() {
   const t = useTranslations("Dashboard");
 
@@ -19,15 +16,10 @@ export default function DashboardPage() {
           >
             {t("title")}
           </h1>
-          {isDemo ? (
-            <Badge variant="outline" className="h-6 gap-1.5 px-2.5 text-muted-foreground">
-              <FlaskConical aria-hidden="true" />
-              {t("demoData")}
-            </Badge>
-          ) : null}
+          <ExecutionModeBadge />
         </div>
         <p className="max-w-prose text-sm text-muted-foreground md:text-base">{t("subtitle")}</p>
-        {isDemo ? <p className="text-xs text-muted-foreground">{t("demoDataHint")}</p> : null}
+        <ExecutionModeHint />
       </header>
       <VaultDashboard />
     </section>

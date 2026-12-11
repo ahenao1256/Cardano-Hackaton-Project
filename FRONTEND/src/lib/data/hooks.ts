@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DATA_ERROR, DataSourceError } from "./errors";
+import { resolveExecutionMode, type ExecutionMode } from "./execution-mode";
 import { getDataSource } from "./index";
 import { resetDemoMutationOptions, runAgentTaskMutationOptions } from "./mutations";
 import { agentLogsQueryOptions, vaultQueryOptions } from "./queries";
@@ -14,6 +15,16 @@ export function useVault() {
 /** Logs del agente (el más reciente primero), con polling de 2 s. */
 export function useAgentLogs() {
   return useQuery(agentLogsQueryOptions(getDataSource()));
+}
+
+/**
+ * Modo del backend (pagos reales en preprod o simulados). Comparte caché con
+ * useVault y useAgentLogs, así que no agrega peticiones.
+ */
+export function useExecutionMode(): ExecutionMode {
+  const vault = useVault();
+  const logs = useAgentLogs();
+  return resolveExecutionMode({ reported: vault.data?.executionMode, logs: logs.data });
 }
 
 /** Ejecuta una tarea del agente; al terminar refresca la bóveda y los logs. */
