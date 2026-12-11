@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DATA_ERROR, DataSourceError } from "./errors";
-import { resolveExecutionMode, type ExecutionMode } from "./execution-mode";
+import { EXECUTION_MODE, resolveExecutionMode, type ExecutionMode } from "./execution-mode";
 import { getDataSource } from "./index";
 import { resetDemoMutationOptions, runAgentTaskMutationOptions } from "./mutations";
 import { agentLogsQueryOptions, vaultQueryOptions } from "./queries";
@@ -36,10 +36,15 @@ export function useRunAgentTask() {
 const resetUnavailable = () =>
   Promise.reject(new DataSourceError(DATA_ERROR.notImplemented, "resetDemo is not available"));
 
-/** Reinicia la demo. `available` es false si el origen de datos no lo permite. */
+/**
+ * Reinicia la demo. `available` es false si el origen de datos no lo permite o si el
+ * backend paga de verdad en preprod: ahí el gasto vive en la cadena y el backend
+ * responde 403 a `reset-demo`.
+ */
 export function useResetDemo() {
   const queryClient = useQueryClient();
+  const mode = useExecutionMode();
   const options = resetDemoMutationOptions(getDataSource(), queryClient);
   const mutation = useMutation(options ?? { mutationKey: ["reset-demo"], mutationFn: resetUnavailable });
-  return { available: options !== null, ...mutation };
+  return { available: options !== null && mode !== EXECUTION_MODE.live, ...mutation };
 }

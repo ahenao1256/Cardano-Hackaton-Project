@@ -356,6 +356,10 @@
         "title": "The agent couldn't finish the task",
         "description": "The backend reported a failure in the agent or the paid service. Try again in a moment."
       },
+      "rateLimited": {
+        "title": "Demo limit reached",
+        "description": "The public demo allows a few tasks per hour to protect the vault budget on preprod. Try again later."
+      },
       "server": {
         "title": "The backend didn't answer the task",
         "description": "The backend, or the connection to it, returned an error. Check that the backend is running and try again."

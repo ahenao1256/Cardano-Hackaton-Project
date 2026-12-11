@@ -356,6 +356,10 @@
         "title": "El agente no pudo terminar la tarea",
         "description": "El backend reportó una falla en el agente o en el servicio de pago. Vuelve a intentarlo en un momento."
       },
+      "rateLimited": {
+        "title": "Se alcanzó el límite de la demo",
+        "description": "La demo pública permite pocas tareas por hora para cuidar el presupuesto de la bóveda en preprod. Vuelve a intentarlo más tarde."
+      },
       "server": {
         "title": "El backend no respondió la tarea",
         "description": "El backend, o la conexión con él, devolvió un error. Revisa que el backend esté corriendo y vuelve a intentarlo."

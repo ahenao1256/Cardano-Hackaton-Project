@@ -91,6 +91,8 @@ export const TASK_ERROR = {
   unreachable: "unreachable",
   /** 502: falló el agente o el servicio que intentó pagar. */
   agentFailed: "agentFailed",
+  /** 429: el backend alcanzó el tope de tareas por hora de la demo. */
+  rateLimited: "rateLimited",
   /** Otro código HTTP de error. */
   server: "server",
   /** Respondió con una forma que el frontend no entiende. */
@@ -101,6 +103,7 @@ export const TASK_ERROR = {
 export type TaskErrorKind = (typeof TASK_ERROR)[keyof typeof TASK_ERROR];
 
 const BAD_GATEWAY = 502;
+const TOO_MANY_REQUESTS = 429;
 
 export function classifyTaskError(error: unknown): { kind: TaskErrorKind; detail: string | null } {
   if (!isDataSourceError(error)) return { kind: TASK_ERROR.unknown, detail: null };
@@ -111,9 +114,9 @@ export function classifyTaskError(error: unknown): { kind: TaskErrorKind; detail
     case DATA_ERROR.invalidResponse:
       return { kind: TASK_ERROR.invalid, detail: null };
     case DATA_ERROR.http:
-      return error.status === BAD_GATEWAY
-        ? { kind: TASK_ERROR.agentFailed, detail: error.detail }
-        : { kind: TASK_ERROR.server, detail: null };
+      if (error.status === BAD_GATEWAY) return { kind: TASK_ERROR.agentFailed, detail: error.detail };
+      if (error.status === TOO_MANY_REQUESTS) return { kind: TASK_ERROR.rateLimited, detail: error.detail };
+      return { kind: TASK_ERROR.server, detail: null };
     default:
       return { kind: TASK_ERROR.unknown, detail: null };
   }
