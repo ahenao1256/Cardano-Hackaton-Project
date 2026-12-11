@@ -21,9 +21,15 @@ class Settings(BaseSettings):
         "3fd0e506d0eb016f2c1ea863c711fd61282f8b14bfb1d5fa47cca91c3c0bf001"
     )
     masumi_service_url: str = "http://127.0.0.1:8000/api/mock-masumi"
-    trp_url: str = "https://demeter.run"
+    # Where the mock Masumi service asks to be paid. Must be in the vault's
+    # allow-list (the demo vault allows only this address), or the validator
+    # rejects the payment.
+    masumi_pay_to_address: str = (
+        "addr_test1vrsx0ksr6lnrnzac9rjy8n56f4c45y2p7xertlf827t7xuskynnly"
+    )
+    trp_url: str = "https://cardano-preprod.trp-m1.demeter.run"
     dmtr_api_key: str = ""
-    koios_url: str = "https://koios.rest"
+    koios_url: str = "https://preprod.koios.rest/api/v1"
     use_onchain_tx3: bool = True
     llm_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
