@@ -623,9 +623,12 @@ class AgentVaultClient:
         response = client.post(
             f"{settings.koios_url.rstrip('/')}/asset_txs",
             headers={"Content-Type": "application/json"},
+            # Without _history Koios returns only the mint and the latest tx,
+            # not every tx that moved the vault NFT.
             json={
                 "_asset_policy": settings.vault_policy_id,
                 "_asset_name": token_name,
+                "_history": True,
             },
         )
         response.raise_for_status()
@@ -659,7 +662,14 @@ class AgentVaultClient:
             response = client.post(
                 f"{settings.koios_url.rstrip('/')}/tx_info",
                 headers={"Content-Type": "application/json"},
-                json={"_tx_hashes": batch},
+                # _assets fills asset_list (to find the vault output by its
+                # NFT); _scripts + _bytecode fill inline_datum.bytes.
+                json={
+                    "_tx_hashes": batch,
+                    "_assets": True,
+                    "_scripts": True,
+                    "_bytecode": True,
+                },
             )
             response.raise_for_status()
             payload = response.json()

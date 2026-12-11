@@ -201,11 +201,17 @@ class AgentLogHistoryTests(unittest.TestCase):
             {
                 "_asset_policy": "aa" * 28,
                 "_asset_name": token_name,
+                "_history": True,
             },
         )
         self.assertEqual(
             koios_client.post.call_args_list[1].kwargs["json"],
-            {"_tx_hashes": tx_hashes},
+            {
+                "_tx_hashes": tx_hashes,
+                "_assets": True,
+                "_scripts": True,
+                "_bytecode": True,
+            },
         )
 
     def test_logs_fall_back_to_session_memory_when_koios_fails(self) -> None:
