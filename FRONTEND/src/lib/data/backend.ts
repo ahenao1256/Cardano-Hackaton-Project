@@ -128,10 +128,16 @@ export function createBackendSource({
       return { address: info.address, pubKeyHash: info.pub_key_hash, network: info.network };
     },
     async runAgentTask({ prompt, simulateAttack }) {
+      // En el ataque simulado se salta el LLM: con Gemini el agente paga primero la
+      // tarea legítima y la transferencia maliciosa choca con la UTxO de la bóveda
+      // aún sin confirmar (ERROR), así que el validador nunca llega a rechazarla.
+      const body = simulateAttack
+        ? { prompt, simulate_attack: true, use_real_llm: false }
+        : { prompt, simulate_attack: false };
       const result = await request("/api/agent/execute", agentTaskResponseSchema, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, simulate_attack: simulateAttack }),
+        body: JSON.stringify(body),
       });
       return { agentResponse: result.agent_response, logs: result.logs.map(toAgentLog) };
     },
