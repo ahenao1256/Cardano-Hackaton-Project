@@ -198,15 +198,22 @@ def get_agent_logs(
     historical_logs = vault_client.get_historical_payment_logs(
         token_name=token_name
     )
-    merged_logs = []
-    seen_tx_hashes: set[str] = set()
-    for entry in [*session_logs, *historical_logs]:
+    # One entry per transaction. A paid request logs two steps with the same
+    # hash in the session: the payment and the data download (0 ADA). Keep the
+    # payment, and replace it with the on-chain entry once Koios has it.
+    merged_logs = [entry for entry in session_logs if not entry.tx_hash]
+    by_tx_hash: dict[str, AgentExecutionLog] = {}
+    for entry in session_logs:
+        if not entry.tx_hash:
+            continue
+        key = entry.tx_hash.lower()
+        current = by_tx_hash.get(key)
+        if current is None or entry.amount_ada > current.amount_ada:
+            by_tx_hash[key] = entry
+    for entry in historical_logs:
         if entry.tx_hash:
-            normalized_hash = entry.tx_hash.lower()
-            if normalized_hash in seen_tx_hashes:
-                continue
-            seen_tx_hashes.add(normalized_hash)
-        merged_logs.append(entry)
+            by_tx_hash[entry.tx_hash.lower()] = entry
+    merged_logs.extend(by_tx_hash.values())
     return sorted(merged_logs, key=lambda entry: entry.timestamp, reverse=True)
 
 

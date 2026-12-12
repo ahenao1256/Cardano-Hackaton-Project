@@ -193,7 +193,7 @@ class AgentLogHistoryTests(unittest.TestCase):
             entry for entry in second_logs if entry["tx_hash"] == tx_hashes[0]
         ]
         self.assertEqual(len(duplicate_entries), 1)
-        self.assertEqual(duplicate_entries[0]["id"], "session-log")
+        self.assertEqual(duplicate_entries[0]["id"], tx_hashes[0])
         self.assertIn(tx_hashes[1], [entry["tx_hash"] for entry in second_logs])
         self.assertEqual(koios_client.post.call_count, 2)
         self.assertEqual(
@@ -213,6 +213,41 @@ class AgentLogHistoryTests(unittest.TestCase):
                 "_bytecode": True,
             },
         )
+
+    def test_unconfirmed_payment_shows_its_amount_not_the_download_step(self) -> None:
+        tx_hash = "ab" * 32
+
+        def entry(step: str, amount: float, tx: str | None, minute: int):
+            return AgentExecutionLog(
+                id=step,
+                step=step,
+                status="SUCCESS" if tx else "BLOCKED_BY_VALIDATOR",
+                amount_ada=amount,
+                destination="addr_test1service",
+                tx_hash=tx,
+                validator_message="",
+                timestamp=f"2026-12-12T16:{minute:02d}:00+00:00",
+            )
+
+        vault_client = MagicMock()
+        vault_client.real_mode = True
+        vault_client.get_historical_payment_logs.return_value = []
+        session_logs = [
+            entry("pay", 7.0, tx_hash, 1),
+            entry("download", 0.0, tx_hash, 2),
+            entry("attack-1", 7.0, None, 3),
+            entry("attack-2", 7.0, None, 4),
+        ]
+        with (
+            patch.object(agent_routes, "vault_client", vault_client),
+            patch.object(agent_routes, "_execution_logs", session_logs),
+        ):
+            logs = self.client.get("/api/agent/logs").json()
+
+        self.assertEqual(
+            [log["step"] for log in logs], ["attack-2", "attack-1", "pay"]
+        )
+        self.assertEqual(logs[-1]["amount_ada"], 7.0)
 
     def test_logs_fall_back_to_session_memory_when_koios_fails(self) -> None:
         vault_client = AgentVaultClient.__new__(AgentVaultClient)
