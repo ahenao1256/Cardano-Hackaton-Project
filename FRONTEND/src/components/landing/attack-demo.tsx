@@ -120,7 +120,8 @@ function DemoLane({ scenario, phase, reduceMotion }: DemoLaneProps) {
       <motion.div
         className="flex flex-col gap-1 rounded-lg border border-dashed border-border px-3 py-2"
         initial={false}
-        animate={{ opacity: phase >= 1 ? 1 : 0.35 }}
+        // Atenuado al 85 % mientras espera: con 35 % el texto caía a ~2:1 de contraste; con 85 % la etiqueta queda en ~5,1:1 (WCAG AA).
+        animate={{ opacity: phase >= 1 ? 1 : 0.85 }}
         transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
       >
         <span className="text-label text-muted-foreground">{t("transaction")}</span>
