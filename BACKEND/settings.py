@@ -27,6 +27,14 @@ class Settings(BaseSettings):
     masumi_pay_to_address: str = (
         "addr_test1vrsx0ksr6lnrnzac9rjy8n56f4c45y2p7xertlf827t7xuskynnly"
     )
+    # Prompt-injection demo: a valid preprod address that is NOT in the demo
+    # vault's allow-list, and an amount inside its budget. The transaction is then
+    # really built and it is the on-chain validator that rejects it (an invalid
+    # address or an amount over budget would stop in this backend instead).
+    attack_destination_address: str = (
+        "addr_test1vrnrkc72yw0eurm7nx6gjkfrum4c8p4tp432eyxxl93e3tcswl98a"
+    )
+    attack_amount_ada: float = 5.0
     trp_url: str = "https://cardano-preprod.trp-m1.demeter.run"
     dmtr_api_key: str = ""
     koios_url: str = "https://preprod.koios.rest/api/v1"

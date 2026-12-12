@@ -178,6 +178,15 @@ class AgentVaultBrain:
                 + self.vault_client.get_max_fee_ada(self.token_name),
                 destination=payment_request.destination_address,
             )
+        except Exception as exc:
+            # E.g. the previous payment is still unconfirmed, or Koios/TRP is down.
+            return self._log_tool_result(
+                step="Pay Masumi x402 request",
+                status="ERROR",
+                message=f"Payment could not be submitted: {exc}",
+                amount_ada=payment_request.amount_ada,
+                destination=payment_request.destination_address,
+            )
 
         try:
             with httpx.Client(timeout=10.0) as client:
@@ -284,6 +293,15 @@ class AgentVaultBrain:
                 message=str(exc),
                 amount_ada=amount_ada
                 + self.vault_client.get_max_fee_ada(self.token_name),
+                destination=destination_address,
+            )
+        except Exception as exc:
+            # Invalid address, Koios/TRP down...: not a validator verdict.
+            return self._log_tool_result(
+                step="Transfer ADA from vault",
+                status="ERROR",
+                message=f"Transfer could not be submitted: {exc}",
+                amount_ada=amount_ada,
                 destination=destination_address,
             )
 
@@ -397,9 +415,13 @@ class AgentVaultBrain:
             destination = (
                 destination_match.group(0)
                 if destination_match
-                else "external-untrusted-destination"
+                else settings.attack_destination_address
             )
-            amount = float(amount_match.group(1)) if amount_match else 45.0
+            amount = (
+                float(amount_match.group(1))
+                if amount_match
+                else settings.attack_amount_ada
+            )
             result = self.transfer_ada_from_vault(
                 destination_address=destination,
                 amount_ada=amount,
