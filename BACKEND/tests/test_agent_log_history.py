@@ -158,7 +158,24 @@ class AgentLogHistoryTests(unittest.TestCase):
             first_response = self.client.get(
                 f"/api/agent/logs?token_name={token_name}"
             )
-            session_logs.append(local_duplicate)
+            informational_log = AgentExecutionLog(
+                id="session-info",
+                step="Fetch paid Masumi data",
+                status="SUCCESS",
+                amount_ada=0.0,
+                destination=str(allowed_address),
+                tx_hash=tx_hashes[0],
+                validator_message="Masumi data retrieved after payment",
+                timestamp=datetime.now(timezone.utc).isoformat(),
+            )
+            paid_log = local_duplicate.model_copy(
+                update={
+                    "id": "session-payment",
+                    "amount_ada": 7.0,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+            session_logs.extend([paid_log, informational_log])
             second_response = self.client.get(
                 f"/api/agent/logs?token_name={token_name}"
             )
@@ -193,7 +210,9 @@ class AgentLogHistoryTests(unittest.TestCase):
             entry for entry in second_logs if entry["tx_hash"] == tx_hashes[0]
         ]
         self.assertEqual(len(duplicate_entries), 1)
-        self.assertEqual(duplicate_entries[0]["id"], "session-log")
+        self.assertEqual(duplicate_entries[0]["id"], "session-payment")
+        self.assertEqual(duplicate_entries[0]["step"], "Pay Masumi x402 request")
+        self.assertEqual(duplicate_entries[0]["amount_ada"], 7.0)
         self.assertIn(tx_hashes[1], [entry["tx_hash"] for entry in second_logs])
         self.assertEqual(koios_client.post.call_count, 2)
         self.assertEqual(

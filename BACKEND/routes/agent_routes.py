@@ -198,15 +198,21 @@ def get_agent_logs(
     historical_logs = vault_client.get_historical_payment_logs(
         token_name=token_name
     )
-    merged_logs = []
-    seen_tx_hashes: set[str] = set()
+    merged_by_tx_hash: dict[str, AgentExecutionLog] = {}
+    logs_without_tx_hash: list[AgentExecutionLog] = []
     for entry in [*session_logs, *historical_logs]:
-        if entry.tx_hash:
-            normalized_hash = entry.tx_hash.lower()
-            if normalized_hash in seen_tx_hashes:
-                continue
-            seen_tx_hashes.add(normalized_hash)
-        merged_logs.append(entry)
+        if not entry.tx_hash:
+            logs_without_tx_hash.append(entry)
+            continue
+
+        normalized_hash = entry.tx_hash.lower()
+        existing = merged_by_tx_hash.get(normalized_hash)
+        if existing is None or (
+            existing.amount_ada <= 0 < entry.amount_ada
+        ):
+            merged_by_tx_hash[normalized_hash] = entry
+
+    merged_logs = [*logs_without_tx_hash, *merged_by_tx_hash.values()]
     return sorted(merged_logs, key=lambda entry: entry.timestamp, reverse=True)
 
 
