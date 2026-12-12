@@ -173,9 +173,22 @@ describe("createBackendSource.runAgentTask", () => {
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
       prompt: "Buy data",
       simulate_attack: true,
+      use_real_llm: false,
     });
     expect(result.agentResponse).toBe("Blocked");
     expect(result.logs[0]?.status).toBe(PAYMENT_STATUS.blocked);
+  });
+
+  it("en una tarea normal deja que el backend use su LLM por defecto", async () => {
+    const { fetchImpl, calls } = fakeFetch({ agent_response: "Done", logs: [] });
+    const source = createBackendSource({ baseUrl: "http://backend.test", fetchImpl });
+
+    await source.runAgentTask({ prompt: "Buy data", simulateAttack: false });
+
+    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
+      prompt: "Buy data",
+      simulate_attack: false,
+    });
   });
 });
 
