@@ -31,6 +31,11 @@ from BACKEND.settings import settings
 LOVELACE_PER_ADA = 1_000_000
 HISTORY_CACHE_SECONDS = 30.0
 TX_INFO_BATCH_SIZE = 100
+# A payment spends the vault UTxO, so the next one must wait until the new UTxO
+# is on chain (15-70 s on preprod). The total stays below the 120 s after which
+# Vercel drops a proxied request.
+PAYMENT_WAIT_SECONDS = 75.0
+PAYMENT_POLL_SECONDS = 5.0
 _SLOT_OFFSETS = {
     "preprod": 1_655_683_200,
     "preview": 1_666_656_000,
@@ -62,6 +67,16 @@ class PendingPayment:
     period_end: int
     spent_after: int
     tx_hash: str
+    until_slot: int
+
+    def is_waiting(self, vault_utxo: str, period_end: int, tip_slot: int) -> bool:
+        """False once the payment is on chain, or once it has expired and can
+        no longer get there."""
+        return (
+            self.input_utxo == vault_utxo
+            and self.period_end == period_end
+            and tip_slot <= self.until_slot
+        )
 
 
 def _constructor(value: Any) -> tuple[int, list[Any]]:
@@ -300,10 +315,7 @@ class AgentVaultClient:
                 )
                 pending = self._pending_payments.get(selected_token_name)
                 if pending is not None:
-                    if (
-                        pending.input_utxo == chain_state.utxo
-                        and pending.period_end == period_end
-                    ):
+                    if pending.is_waiting(chain_state.utxo, period_end, tip_slot):
                         spent = max(spent, pending.spent_after)
                     else:
                         self._pending_payments.pop(selected_token_name, None)
@@ -366,13 +378,39 @@ class AgentVaultClient:
         request: PaymentRequest,
         token_name: str | None = None,
     ) -> str:
-        with self._onchain_payment_lock:
-            return self._execute_onchain_payment_locked(request, token_name)
+        deadline = time.monotonic() + PAYMENT_WAIT_SECONDS
+        if not self._onchain_payment_lock.acquire(timeout=PAYMENT_WAIT_SECONDS):
+            raise RuntimeError("Another payment is in progress; try again in a minute")
+        try:
+            return self._execute_onchain_payment_locked(request, token_name, deadline)
+        finally:
+            self._onchain_payment_lock.release()
+
+    def _wait_for_vault(
+        self, token_name: str, deadline: float
+    ) -> tuple[OnChainVaultState, int]:
+        """Read the vault, waiting for our previous payment to be on chain."""
+        while True:
+            vault, tip_slot = self._fetch_onchain_state(token_name)
+            period_end = self._current_period_end(vault, tip_slot)
+            with self._lock:
+                pending = self._pending_payments.get(token_name)
+                if pending is None:
+                    return vault, tip_slot
+                if not pending.is_waiting(vault.utxo, period_end, tip_slot):
+                    self._pending_payments.pop(token_name, None)
+                    return vault, tip_slot
+            if time.monotonic() + PAYMENT_POLL_SECONDS > deadline:
+                raise RuntimeError(
+                    f"Tx {pending.tx_hash} was submitted; waiting for the vault UTxO to update"
+                )
+            time.sleep(PAYMENT_POLL_SECONDS)
 
     def _execute_onchain_payment_locked(
         self,
         request: PaymentRequest,
         token_name: str | None = None,
+        deadline: float = 0.0,
     ) -> str:
         if self._tx3 is None:
             raise RuntimeError("Tx3 client was not initialized")
@@ -384,23 +422,11 @@ class AgentVaultClient:
             raise RuntimeError("AGENT_MNEMONIC is required for on-chain Tx3 payments")
 
         selected_token_name = _normalize_token_name(token_name)
-        vault, tip_slot = self._fetch_onchain_state(selected_token_name)
+        vault, tip_slot = self._wait_for_vault(selected_token_name, deadline)
         with self._lock:
             self._max_fee_by_token_name[selected_token_name] = (
                 vault.max_fee / LOVELACE_PER_ADA
             )
-        period_end = self._current_period_end(vault, tip_slot)
-        with self._lock:
-            pending = self._pending_payments.get(selected_token_name)
-            if pending is not None:
-                if (
-                    pending.input_utxo == vault.utxo
-                    and pending.period_end == period_end
-                ):
-                    raise RuntimeError(
-                        f"Tx {pending.tx_hash} was submitted; waiting for the vault UTxO to update"
-                    )
-                self._pending_payments.pop(selected_token_name, None)
 
         period_end, spent_before, until_slot = self._payment_period(vault, tip_slot)
         payout_value = Decimal(str(request.amount_ada)) * LOVELACE_PER_ADA
@@ -456,6 +482,7 @@ class AgentVaultClient:
                 period_end=period_end,
                 spent_after=spent_before + charge,
                 tx_hash=tx_hash,
+                until_slot=until_slot,
             )
             self._state.spent_in_period_ada = (
                 spent_before + charge
