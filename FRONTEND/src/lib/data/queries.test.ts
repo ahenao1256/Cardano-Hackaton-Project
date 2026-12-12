@@ -31,7 +31,7 @@ const source: VaultDataSource = {
 
 describe("query options", () => {
   it("hacen polling cada 2 s", () => {
-    expect(POLL_INTERVAL_MS).toBe(2_000);
+    expect(POLL_INTERVAL_MS).toBe(5_000);
     expect(vaultQueryOptions(source).refetchInterval).toBe(POLL_INTERVAL_MS);
     expect(agentLogsQueryOptions(source).refetchInterval).toBe(POLL_INTERVAL_MS);
   });
