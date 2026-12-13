@@ -2,7 +2,7 @@
 
 import { Loader2, RotateCcw, RotateCw, ServerCrash, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { QuotaBar } from "@/components/dashboard/quota-bar";
 import { Button } from "@/components/ui/button";
@@ -100,12 +100,26 @@ export function AgentConsole() {
   );
 }
 
+// Pasado este tiempo, lo normal es que el backend esté esperando a que se confirme en la
+// cadena un pago anterior (puede tardar hasta ~75 s): se avisa para que no parezca colgado.
+const SLOW_RUN_HINT_MS = 10_000;
+
 function RunningState({ attack }: { attack: boolean }) {
   const t = useTranslations("Agent");
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), SLOW_RUN_HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-popover/40 px-5 py-6 text-sm">
-      <Loader2 aria-hidden="true" className="size-5 animate-spin text-primary-soft motion-reduce:animate-none" />
-      <span>{attack ? t("attacking") : t("running")}</span>
+    <div className="flex items-start gap-3 rounded-xl border border-border bg-popover/40 px-5 py-6 text-sm">
+      <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin text-primary-soft motion-reduce:animate-none" />
+      <div className="flex flex-col gap-1">
+        <span>{attack ? t("attacking") : t("running")}</span>
+        {slow ? <span className="text-muted-foreground">{t("slowRunHint")}</span> : null}
+      </div>
     </div>
   );
 }

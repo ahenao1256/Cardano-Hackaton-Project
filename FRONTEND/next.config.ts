@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // El proxy de los rewrites corta a los 30 s por defecto. Una tarea del agente puede
+    // tardar más: el backend espera hasta 75 s a que se confirme un pago anterior. Se sube
+    // a 120 s, el mismo límite que pone Vercel a un rewrite externo.
+    proxyTimeout: 120_000,
   },
   // Proxy al backend FastAPI: el navegador llama a /api/backend/* en su mismo origen, así
   // que no depende de la lista de CORS del backend (que solo admite localhost:3000).

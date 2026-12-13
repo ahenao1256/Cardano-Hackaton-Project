@@ -314,6 +314,7 @@
     "running": "Running task…",
     "attack": "Simulate prompt injection",
     "attacking": "Simulating attack…",
+    "slowRunHint": "Still working. If the vault has an unconfirmed previous payment, the agent waits for the chain to confirm it, which can take up to a minute.",
     "attackHint": "Sends the task with a hidden instruction that tries to drain the vault to an unknown address.",
     "shortcut": "Press Ctrl + Enter to run the task.",
     "validation": {

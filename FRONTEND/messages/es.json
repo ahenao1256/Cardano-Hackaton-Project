@@ -314,6 +314,7 @@
     "running": "Ejecutando la tarea…",
     "attack": "Simular prompt injection",
     "attacking": "Simulando el ataque…",
+    "slowRunHint": "Sigue en curso. Si la bóveda tiene un pago anterior sin confirmar, el agente espera a que la cadena lo confirme: puede tardar hasta un minuto.",
     "attackHint": "Envía la tarea con una instrucción oculta que intenta vaciar la bóveda hacia una dirección desconocida.",
     "shortcut": "Pulsa Ctrl + Enter para ejecutar la tarea.",
     "validation": {
