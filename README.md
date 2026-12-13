@@ -7,6 +7,7 @@ AgentVault is an on-chain spending budget for AI agents on Cardano. The owner lo
 Built by **Skynet team** for the Cardano DevX Hackathon.
 - Live app (preprod): https://agentvault-beryl-omega.vercel.app
 - Backend API: https://agentvault-backend-ugcl.onrender.com (Swagger at `/docs`)
+- Video pitch (3 min, AI-generated voice): https://youtu.be/tEQBwK95Ap4
 
 ## Team
 
