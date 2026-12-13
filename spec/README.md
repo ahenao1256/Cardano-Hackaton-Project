@@ -21,5 +21,5 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
-- - [`agentvault.md`](agentvault.md): the AgentVault protocol: actors, validator
+- [`agentvault.md`](agentvault.md): the AgentVault protocol: actors, validator
   rules, transactions, invariants and tests.
